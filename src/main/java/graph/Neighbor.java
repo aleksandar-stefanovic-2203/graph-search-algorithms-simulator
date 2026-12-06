@@ -12,11 +12,11 @@ public class Neighbor {
 		return weight;
 	}
 	
-	public void setDestination(String destination) {
+	void setDestination(String destination) {
 		this.destination = destination;
 	}
 
-	public void setWeight(int weight) {		
+	void setWeight(int weight) {		
 		this.weight = weight;
 	}
 	

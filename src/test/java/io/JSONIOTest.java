@@ -5,6 +5,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 import graph.Graph;
 import graph.Neighbor;
+import graph.exception.InvalidWeightException;
+import graph.exception.NodeNotFoundException;
+import utilities.exception.BlankArgumentException;
+import utilities.exception.NullArgumentException;
 
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
@@ -141,7 +145,7 @@ class JSONIOTest {
 		Path file = tempDir.resolve("blank-node.json");
 		Files.writeString(file, "{\"adjacencyList\":{\"   \":[]}}");
 
-		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+		assertThrows(BlankArgumentException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
 	}
 
 	@Test
@@ -157,7 +161,7 @@ class JSONIOTest {
 		Path file = tempDir.resolve("missing-neighbor-destination.json");
 		Files.writeString(file, "{\"adjacencyList\":{\"A\":[{\"weight\":5}]}}");
 
-		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+		assertThrows(NullArgumentException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
 	}
 
 	@Test
@@ -166,7 +170,7 @@ class JSONIOTest {
 		Files.writeString(file,
 				"{\"adjacencyList\":{\"A\":[{\"destination\":\"B\",\"weight\":5}]}}");
 
-		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+		assertThrows(NodeNotFoundException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
 	}
 
 	@Test
@@ -175,6 +179,6 @@ class JSONIOTest {
 		Files.writeString(file,
 				"{\"adjacencyList\":{\"A\":[{\"destination\":\"B\",\"weight\":0}],\"B\":[]}}");
 
-		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+		assertThrows(InvalidWeightException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
 	}
 }

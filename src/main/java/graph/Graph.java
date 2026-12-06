@@ -18,12 +18,8 @@ public class Graph {
 	
 	public Graph() {}
 	
-	public Map<String, List<Neighbor>> getAdjacencyList() { // TODO: remove this (if possible because of Jackson library)
+	public Map<String, List<Neighbor>> getAdjacencyList() {
 		return adjacencyList;
-	}
-
-	public void setAdjacencyList(Map<String, List<Neighbor>> adjacencyList) {
-		this.adjacencyList = adjacencyList;
 	}
 
 	public List<Neighbor> getNeighbors(String node) {
