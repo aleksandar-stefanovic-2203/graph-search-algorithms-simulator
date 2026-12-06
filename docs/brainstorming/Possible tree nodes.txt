@@ -1,0 +1,5 @@
+1. Visited node
+2. Unvisited node
+3. Visited node with value
+4. Unvisited node with value
+5. Unvisited node with value crossed
