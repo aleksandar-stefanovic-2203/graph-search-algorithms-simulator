@@ -5,12 +5,12 @@ import java.util.Collections;
 import java.util.List;
 
 import simulation.exception.NodeHasParentException;
-import utilities.ValidationUtils;
+import utilities.Validator;
 
 public class Node {
 	
 	public Node(String name, int seqNum, int value) {
-		ValidationUtils.requireNonBlank(name);
+		Validator.requireNonBlank(name);
 		this.name = name;
 		this.seqNum = seqNum;
 		this.value = value;
@@ -57,7 +57,7 @@ public class Node {
 	}
 	
 	public void addChild(Node node) {
-		ValidationUtils.requireNonNull(node);
+		Validator.requireNonNull(node);
 		if(node.parent != null) throw new NodeHasParentException(node.getName());
 		
 		this.children.add(node);

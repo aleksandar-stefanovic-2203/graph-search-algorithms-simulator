@@ -1,6 +1,6 @@
 package graph;
 
-import utilities.ValidationUtils;
+import utilities.Validator;
 
 public class Neighbor {
 	
@@ -28,7 +28,7 @@ public class Neighbor {
 	public Neighbor() {}
 	
 	public Neighbor(String destination, int weight) {
-		ValidationUtils.requireNonBlank(destination);
+		Validator.requireNonBlank(destination);
 		this.destination = destination;
 		this.weight = weight;
 	}

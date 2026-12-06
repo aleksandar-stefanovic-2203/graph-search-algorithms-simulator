@@ -12,14 +12,14 @@ class ValidationUtilsTest {
 
     @Test
     void requireNonBlankValidStrings() {
-        assertDoesNotThrow(() -> ValidationUtils.requireNonBlank("A", "B", "C"));
+        assertDoesNotThrow(() -> Validator.requireNonBlank("A", "B", "C"));
     }
 
     @Test
     void requireNonBlankNullArray() {
         IllegalArgumentException ex = assertThrows(
                 IllegalArgumentException.class,
-                () -> ValidationUtils.requireNonBlank((String[]) null)
+                () -> Validator.requireNonBlank((String[]) null)
         );
 
         assertEquals("Argument array must not be null.", ex.getMessage());
@@ -29,7 +29,7 @@ class ValidationUtilsTest {
     void requireNonBlankNullStringThrowsAtCorrectPosition() {
         NullArgumentException ex = assertThrows(
                 NullArgumentException.class,
-                () -> ValidationUtils.requireNonBlank("A", null, "C")
+                () -> Validator.requireNonBlank("A", null, "C")
         );
 
         assertEquals("Argument at position 1 cannot be null.", ex.getMessage());
@@ -39,7 +39,7 @@ class ValidationUtilsTest {
     void requireNonBlankBlankStringThrowsAtCorrectPosition() {
         BlankArgumentException ex = assertThrows(
                 BlankArgumentException.class,
-                () -> ValidationUtils.requireNonBlank("A", "   ", "C")
+                () -> Validator.requireNonBlank("A", "   ", "C")
         );
 
         assertEquals("String argument at position 1 cannot be blank.", ex.getMessage());
@@ -47,14 +47,14 @@ class ValidationUtilsTest {
 
     @Test
     void requireNonNullValidObjects() {
-        assertDoesNotThrow(() -> ValidationUtils.requireNonNull("A", 1, new Object()));
+        assertDoesNotThrow(() -> Validator.requireNonNull("A", 1, new Object()));
     }
 
     @Test
     void requireNonNullNullArray() {
         IllegalArgumentException ex = assertThrows(
                 IllegalArgumentException.class,
-                () -> ValidationUtils.requireNonNull((Object[]) null)
+                () -> Validator.requireNonNull((Object[]) null)
         );
 
         assertEquals("Argument array must not be null.", ex.getMessage());
@@ -64,7 +64,7 @@ class ValidationUtilsTest {
     void requireNonNullNullObjectThrowsAtCorrectPosition() {
         NullArgumentException ex = assertThrows(
                 NullArgumentException.class,
-                () -> ValidationUtils.requireNonNull("A", null, "C")
+                () -> Validator.requireNonNull("A", null, "C")
         );
 
         assertEquals("Argument at position 1 cannot be null.", ex.getMessage());

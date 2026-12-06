@@ -12,7 +12,7 @@ import graph.exception.InvalidPathException;
 import graph.exception.InvalidWeightException;
 import graph.exception.NodeFoundException;
 import graph.exception.NodeNotFoundException;
-import utilities.ValidationUtils;
+import utilities.Validator;
 
 public class Graph {
 	
@@ -27,16 +27,16 @@ public class Graph {
 	}
 
 	public List<Neighbor> getNeighbors(String node) {
-		ValidationUtils.requireNonBlank(node);
+		Validator.requireNonBlank(node);
 		checkNodeFields(true, node);
 		
 		return Collections.unmodifiableList(adjacencyList.get(node));
 	}
 	
 	public int getPathPrice(List<String> nodes) {
-		ValidationUtils.requireNonNull(nodes);
+		Validator.requireNonNull(nodes);
 		if(nodes.size() == 0) throw new InvalidPathException();
-		ValidationUtils.requireNonBlank(nodes.toArray(String[]::new));
+		Validator.requireNonBlank(nodes.toArray(String[]::new));
 		
 		String prev = nodes.get(0);
 		String next = null;
@@ -52,7 +52,7 @@ public class Graph {
 	}
 	
 	public int getEdgeWeight(String startNode, String endNode) {
-		ValidationUtils.requireNonBlank(startNode, endNode);
+		Validator.requireNonBlank(startNode, endNode);
 		checkNodeFields(true, startNode, endNode);
 		
 		List<Neighbor> neighbors = adjacencyList.get(startNode);
@@ -62,7 +62,7 @@ public class Graph {
 	}
 
 	public void addNode(String node) {
-		ValidationUtils.requireNonBlank(node);
+		Validator.requireNonBlank(node);
 		checkNodeFields(false, node);
 		
 		adjacencyList.put(node, new ArrayList<>());
@@ -70,7 +70,7 @@ public class Graph {
 	
 	public void addEdge(String startNode, String endNode, int weight) {
 		if(weight < 1) throw new InvalidWeightException();
-		ValidationUtils.requireNonBlank(startNode, endNode);
+		Validator.requireNonBlank(startNode, endNode);
 		checkNodeFields(true, startNode, endNode);
 		
 		List<Neighbor> neighbors = adjacencyList.get(startNode);
@@ -79,7 +79,7 @@ public class Graph {
 	}
 	
 	public void removeNode(String node) {
-		ValidationUtils.requireNonBlank(node);
+		Validator.requireNonBlank(node);
 		checkNodeFields(true, node);
 		
 		adjacencyList.remove(node);
@@ -90,7 +90,7 @@ public class Graph {
 	}
 	
 	public void removeEdge(String startNode, String endNode) {
-		ValidationUtils.requireNonBlank(startNode, endNode);
+		Validator.requireNonBlank(startNode, endNode);
 		checkNodeFields(true, startNode, endNode);
 		
 		List<Neighbor> neighbors = adjacencyList.get(startNode);
@@ -102,7 +102,7 @@ public class Graph {
 	
 	public void updateEdgeWeight(String startNode, String endNode, int weight) {
 		if(weight < 1) throw new InvalidWeightException();
-		ValidationUtils.requireNonBlank(startNode, endNode);
+		Validator.requireNonBlank(startNode, endNode);
 		checkNodeFields(true, startNode, endNode);
 		
 		List<Neighbor> neighbors = adjacencyList.get(startNode);
@@ -113,7 +113,7 @@ public class Graph {
 	}
 	
 	public boolean nodeExists(String node) {
-		ValidationUtils.requireNonBlank(node);
+		Validator.requireNonBlank(node);
 		return adjacencyList.containsKey(node);
 	}
 	

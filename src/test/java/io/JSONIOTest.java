@@ -119,4 +119,62 @@ class JSONIOTest {
 
 		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
 	}
+
+	@Test
+	void loadMissingAdjacencyListThrows(@TempDir Path tempDir) throws IOException {
+		Path file = tempDir.resolve("missing-adjacency-list.json");
+		Files.writeString(file, "{}");
+
+		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+	}
+
+	@Test
+	void loadNullAdjacencyListThrows(@TempDir Path tempDir) throws IOException {
+		Path file = tempDir.resolve("null-adjacency-list.json");
+		Files.writeString(file, "{\"adjacencyList\":null}");
+
+		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+	}
+
+	@Test
+	void loadBlankNodeNameThrows(@TempDir Path tempDir) throws IOException {
+		Path file = tempDir.resolve("blank-node.json");
+		Files.writeString(file, "{\"adjacencyList\":{\"   \":[]}}");
+
+		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+	}
+
+	@Test
+	void loadNullNeighborListThrows(@TempDir Path tempDir) throws IOException {
+		Path file = tempDir.resolve("null-neighbor-list.json");
+		Files.writeString(file, "{\"adjacencyList\":{\"A\":null}}");
+
+		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+	}
+
+	@Test
+	void loadMissingNeighborDestinationThrows(@TempDir Path tempDir) throws IOException {
+		Path file = tempDir.resolve("missing-neighbor-destination.json");
+		Files.writeString(file, "{\"adjacencyList\":{\"A\":[{\"weight\":5}]}}");
+
+		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+	}
+
+	@Test
+	void loadUnknownNeighborDestinationThrows(@TempDir Path tempDir) throws IOException {
+		Path file = tempDir.resolve("unknown-neighbor-destination.json");
+		Files.writeString(file,
+				"{\"adjacencyList\":{\"A\":[{\"destination\":\"B\",\"weight\":5}]}}");
+
+		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+	}
+
+	@Test
+	void loadInvalidEdgeWeightThrows(@TempDir Path tempDir) throws IOException {
+		Path file = tempDir.resolve("invalid-edge-weight.json");
+		Files.writeString(file,
+				"{\"adjacencyList\":{\"A\":[{\"destination\":\"B\",\"weight\":0}],\"B\":[]}}");
+
+		assertThrows(IOException.class, () -> JSONGraphIO.getInstance().load(file.toString()));
+	}
 }

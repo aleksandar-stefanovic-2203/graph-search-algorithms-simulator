@@ -3,7 +3,7 @@ package utilities;
 import utilities.exception.BlankArgumentException;
 import utilities.exception.NullArgumentException;
 
-public final class ValidationUtils {
+public final class Validator {
 	public static void requireNonBlank(String... strings) {
 		if(strings == null) throw new IllegalArgumentException("Argument array must not be null.");
 		for(int i = 0; i < strings.length; i++) {
@@ -19,7 +19,7 @@ public final class ValidationUtils {
 		}
 	}
 	
-	private ValidationUtils() {
+	private Validator() {
 	    throw new AssertionError("No instances");
 	}
 }

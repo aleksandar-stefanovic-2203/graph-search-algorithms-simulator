@@ -8,7 +8,7 @@ import graph.Graph;
 import graph.Neighbor;
 import graph.exception.NodeNotFoundException;
 import simulation.*;
-import utilities.ValidationUtils;
+import utilities.Validator;
 
 public abstract class Algorithm {
 	public final ExecutionTrace execute(Graph graph, String startNode, String endNode){
@@ -82,7 +82,7 @@ public abstract class Algorithm {
 	protected abstract boolean frontierEmpty();
 
 	private void validateInputs(Graph graph, String startNode, String endNode) {
-		ValidationUtils.requireNonNull(graph);
+		Validator.requireNonNull(graph);
 		if(!graph.nodeExists(startNode)) throw new NodeNotFoundException(startNode);
 		if(!graph.nodeExists(endNode)) throw new NodeNotFoundException(endNode);
 	}
