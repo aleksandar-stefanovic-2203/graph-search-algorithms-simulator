@@ -1,4 +1,4 @@
-package model.graph;
+package graph;
 
 import org.junit.jupiter.api.Test;
 
