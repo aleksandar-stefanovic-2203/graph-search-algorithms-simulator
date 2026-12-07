@@ -1,11 +1,11 @@
-package algorithm;
+package core.algorithm;
 
 import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
-import graph.Neighbor;
-import simulation.Node;
+import core.simulation.Node;
+import core.graph.Neighbor;
 
 public class BranchAndBoundAlgorithm extends Algorithm {
 

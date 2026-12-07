@@ -1,4 +1,4 @@
-package simulation.exception;
+package core.simulation.exception;
 
 @SuppressWarnings("serial")
 public class NodeHasParentException extends RuntimeException {

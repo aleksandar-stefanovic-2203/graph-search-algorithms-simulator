@@ -6,8 +6,8 @@ import java.util.*;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import graph.Graph;
-import graph.Neighbor;
+import core.graph.Graph;
+import core.graph.Neighbor;
 import utilities.Validator;
 
 public class JSONGraphIO extends GraphIO {	

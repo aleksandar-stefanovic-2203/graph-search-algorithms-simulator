@@ -1,13 +1,13 @@
-package algorithm;
+package core.algorithm;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import algorithm.exception.AlgorithmFinishedException;
-import graph.Graph;
-import graph.Neighbor;
-import graph.exception.NodeNotFoundException;
-import simulation.*;
+import core.algorithm.exception.AlgorithmFinishedException;
+import core.simulation.*;
+import core.graph.Graph;
+import core.graph.Neighbor;
+import core.graph.exception.NodeNotFoundException;
 import utilities.Validator;
 
 public abstract class Algorithm {

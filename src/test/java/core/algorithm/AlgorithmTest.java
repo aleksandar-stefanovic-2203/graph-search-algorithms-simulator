@@ -1,4 +1,4 @@
-package algorithm;
+package core.algorithm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -10,9 +10,9 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import graph.Graph;
-import simulation.ExecutionTrace;
-import simulation.Node;
+import core.simulation.ExecutionTrace;
+import core.simulation.Node;
+import core.graph.Graph;
 
 public class AlgorithmTest {
 

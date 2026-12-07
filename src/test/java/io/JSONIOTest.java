@@ -3,10 +3,10 @@ package io;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import graph.Graph;
-import graph.Neighbor;
-import graph.exception.InvalidWeightException;
-import graph.exception.NodeNotFoundException;
+import core.graph.Graph;
+import core.graph.Neighbor;
+import core.graph.exception.InvalidWeightException;
+import core.graph.exception.NodeNotFoundException;
 import utilities.exception.BlankArgumentException;
 import utilities.exception.NullArgumentException;
 

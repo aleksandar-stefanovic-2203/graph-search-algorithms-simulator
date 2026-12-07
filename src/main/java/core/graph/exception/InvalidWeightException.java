@@ -1,4 +1,4 @@
-package graph.exception;
+package core.graph.exception;
 
 @SuppressWarnings("serial")
 public class InvalidWeightException extends RuntimeException {

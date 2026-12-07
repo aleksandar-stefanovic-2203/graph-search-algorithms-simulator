@@ -1,10 +1,8 @@
-package graph;
+package core.graph;
 
 import org.junit.jupiter.api.Test;
 
-import graph.Graph;
-import graph.Neighbor;
-import graph.exception.*;
+import core.graph.exception.*;
 
 import java.util.List;
 
@@ -12,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import utilities.exception.*;
 
-class GraphTest { // TODO: update test for new methods
+class GraphTest {
 
     // -------------------- ADD NODE --------------------
 

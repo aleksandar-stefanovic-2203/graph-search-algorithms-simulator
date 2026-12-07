@@ -1,4 +1,4 @@
-package graph;
+package core.graph;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -6,12 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import graph.exception.EdgeFoundException;
-import graph.exception.EdgeNotFoundException;
-import graph.exception.InvalidPathException;
-import graph.exception.InvalidWeightException;
-import graph.exception.NodeFoundException;
-import graph.exception.NodeNotFoundException;
+import core.graph.exception.*;
 import utilities.Validator;
 
 public class Graph {

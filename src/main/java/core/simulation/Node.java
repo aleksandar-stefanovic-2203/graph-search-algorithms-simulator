@@ -1,10 +1,10 @@
-package simulation;
+package core.simulation;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import simulation.exception.NodeHasParentException;
+import core.simulation.exception.NodeHasParentException;
 import utilities.Validator;
 
 public class Node {

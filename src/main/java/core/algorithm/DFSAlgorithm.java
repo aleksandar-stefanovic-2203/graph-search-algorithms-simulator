@@ -1,12 +1,12 @@
-package algorithm;
+package core.algorithm;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Stack;
 
-import graph.Neighbor;
-import simulation.Node;
+import core.simulation.Node;
+import core.graph.Neighbor;
 
 public class DFSAlgorithm extends Algorithm {
 
