@@ -91,6 +91,42 @@ public class Graph {
 		neighbors.remove(neighbor);
 	}
 	
+	public void updateNodeName(String node, String newName) {
+		Validator.requireNonBlank(node, newName);
+		if(node.equals(newName)) return;
+		
+		checkNodeFields(true, node);
+		checkNodeFields(false, newName);
+		
+		List<Neighbor> neighbors = adjacencyList.remove(node);
+		adjacencyList.put(newName, neighbors);
+		
+		for(List<Neighbor> nodeNeighbors: adjacencyList.values()) {
+			for(Neighbor neighbor: nodeNeighbors) {
+				if(node.equals(neighbor.getDestination())) {
+					neighbor.setDestination(newName);
+				}
+			}
+		}
+	}
+	
+	public void updateNeighborName(String startNode, String neighborName, String newNeighborName) {
+		Validator.requireNonBlank(startNode, neighborName, newNeighborName);
+		if(neighborName.equals(newNeighborName)) return;
+		
+		checkNodeFields(true, startNode, neighborName, newNeighborName);		
+		
+		List<Neighbor> neighbors = adjacencyList.get(startNode);
+		Neighbor neighbor = checkIfNeighborExists(neighbors, neighborName);
+		if(neighbor == null) throw new EdgeNotFoundException(startNode, neighborName);
+		
+		if(checkIfNeighborExists(neighbors, newNeighborName) != null) {
+			throw new EdgeFoundException(startNode, newNeighborName);
+		}
+		
+		neighbor.setDestination(newNeighborName);
+	}
+	
 	public void updateEdgeWeight(String startNode, String endNode, int weight) {
 		if(weight < 1) throw new InvalidWeightException();
 		Validator.requireNonBlank(startNode, endNode);

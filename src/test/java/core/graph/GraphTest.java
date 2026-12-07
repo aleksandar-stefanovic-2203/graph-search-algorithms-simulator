@@ -259,4 +259,65 @@ class GraphTest {
     	
     	assertEquals(15, g.getPathPrice(List.of("A", "B", "C", "D")));
     }
+    
+    // -------------------- UPDATE NAMES --------------------
+
+    @Test
+    void updateNodeNameValid() {
+        Graph g = new Graph();
+        g.addNode("A");
+        g.addNode("B");
+        g.addNode("C");
+        g.addEdge("A", "B", 5);
+        g.addEdge("B", "C", 3);
+
+        g.updateNodeName("B", "X");
+
+        assertFalse(g.nodeExists("B"));
+        assertTrue(g.nodeExists("X"));
+        assertEquals("X", g.getNeighbors("A").get(0).getDestination());
+        assertEquals("C", g.getNeighbors("X").get(0).getDestination());
+    }
+
+    @Test
+    void updateNodeNameDuplicate() {
+        Graph g = new Graph();
+        g.addNode("A");
+        g.addNode("B");
+
+        assertThrows(NodeFoundException.class, () -> g.updateNodeName("A", "B"));
+    }
+
+    @Test
+    void updateNeighborNameValid() {
+        Graph g = new Graph();
+        g.addNode("A");
+        g.addNode("B");
+        g.addNode("C");
+        g.addEdge("A", "B", 5);
+
+        g.updateNeighborName("A", "B", "C");
+
+        assertEquals("C", g.getNeighbors("A").get(0).getDestination());
+        assertEquals(5, g.getEdgeWeight("A", "C"));
+    }
+
+    @Test
+    void updateNeighborNameNonExistingNode() {
+        Graph g = new Graph();
+        g.addNode("A");
+        g.addNode("B");
+
+        assertThrows(NodeNotFoundException.class, () -> g.updateNeighborName("A", "B", "C"));
+    }
+
+    @Test
+    void updateNeighborNameNonExistingNeighbor() {
+        Graph g = new Graph();
+        g.addNode("A");
+        g.addNode("B");
+        g.addNode("C");
+
+        assertThrows(EdgeNotFoundException.class, () -> g.updateNeighborName("A", "B", "C"));
+    }
 }
