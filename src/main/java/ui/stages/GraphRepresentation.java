@@ -1,25 +1,23 @@
 package ui.stages;
 
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class GraphRepresentation extends Application {
 
-	public static void main(String[] args) {
-		launch(args);
-	}
+	private static final String SCENE_DOCUMENT_NAME = "GraphRepresentation.fxml";
+	//private static final String STYLESHEET_DOCUMENT_NAME = "GraphRepresentation.css";
 	
 	@Override
 	public void start(Stage primaryStage) throws Exception {
-		Parent root = FXMLLoader.load(getClass().getResource("/ui/scenes/GraphRepresentation.fxml"));
-		Scene scene = new Scene(root);
-//		String css = this.getClass().getResource("application.css").toExternalForm();
-//		scene.getStylesheets().add(css);
+		Scene scene = SceneLoader.loadScene(SCENE_DOCUMENT_NAME);
 		primaryStage.setScene(scene);
 		primaryStage.show();
+	}
+	
+	public static void main(String[] args) {
+		launch(args);
 	}
 
 }
