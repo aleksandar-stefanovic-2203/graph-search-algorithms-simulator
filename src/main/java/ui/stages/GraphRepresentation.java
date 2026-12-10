@@ -14,7 +14,7 @@ public class GraphRepresentation extends Application {
 	
 	@Override
 	public void start(Stage primaryStage) throws Exception {
-		Parent root = FXMLLoader.load(getClass().getResource("../scenes/GraphRepresentation.fxml"));
+		Parent root = FXMLLoader.load(getClass().getResource("/ui/scenes/GraphRepresentation.fxml"));
 		Scene scene = new Scene(root);
 //		String css = this.getClass().getResource("application.css").toExternalForm();
 //		scene.getStylesheets().add(css);
