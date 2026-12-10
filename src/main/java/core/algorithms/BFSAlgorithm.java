@@ -1,4 +1,4 @@
-package core.algorithm;
+package core.algorithms;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

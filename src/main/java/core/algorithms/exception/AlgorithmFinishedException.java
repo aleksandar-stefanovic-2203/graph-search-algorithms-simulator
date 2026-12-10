@@ -1,4 +1,4 @@
-package core.algorithm.exception;
+package core.algorithms.exception;
 
 @SuppressWarnings("serial")
 public class AlgorithmFinishedException extends Exception {

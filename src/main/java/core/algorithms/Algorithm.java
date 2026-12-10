@@ -1,10 +1,10 @@
-package core.algorithm;
+package core.algorithms;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import core.algorithm.exception.AlgorithmFinishedException;
 import core.simulation.*;
+import core.algorithms.exception.AlgorithmFinishedException;
 import core.graph.Graph;
 import core.graph.Neighbor;
 import core.graph.exception.NodeNotFoundException;

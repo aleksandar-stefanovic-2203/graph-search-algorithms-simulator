@@ -1,4 +1,4 @@
-package core.algorithm;
+package core.algorithms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
