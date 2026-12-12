@@ -1,5 +1,6 @@
 package ui.stages.graphview;
 
+import javafx.stage.Stage;
 import ui.stages.Window;
 
 public class GraphRepresentationWindow extends Window {
@@ -17,4 +18,9 @@ public class GraphRepresentationWindow extends Window {
 	@Override
 	protected String getStylesheetDocumentName() { return STYLESHEET_DOCUMENT_NAME; }
 	
+	@Override
+	protected void setupStage(Stage stage) {
+		stage.setTitle("Graph representation");
+		stage.setResizable(false);
+	}
 }

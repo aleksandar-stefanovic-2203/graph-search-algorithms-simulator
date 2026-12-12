@@ -22,6 +22,8 @@ public abstract class Window {
 		if(getStylesheetDocumentName() != null)
 			SceneLoader.loadStylesheet(scene, getStylesheetDocumentName());
 		
+		setupStage(stage);
+		
 		stage.setScene(scene);
 		stage.show();
 	}
@@ -31,6 +33,8 @@ public abstract class Window {
 	protected String getStylesheetDocumentName() {
 		return null;
 	}
+	
+	protected void setupStage(Stage stage) {}
 	
 	private final Object controller;
 	
