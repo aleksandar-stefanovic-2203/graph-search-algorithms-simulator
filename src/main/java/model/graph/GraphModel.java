@@ -9,6 +9,10 @@ public class GraphModel extends Model {
 		this.graph = graph;
 	}
 	
+	public Graph getGraph() {
+		return graph;
+	}
+	
 	public void addNode(String node) {
 		graph.addNode(node);
 		notifyObservers(new GraphEvent("NODE_ADDED", node));

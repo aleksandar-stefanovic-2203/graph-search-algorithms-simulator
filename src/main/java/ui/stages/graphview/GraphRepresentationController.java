@@ -1,14 +1,19 @@
 package ui.stages.graphview;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 
 import core.graph.exception.InvalidWeightException;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.input.*;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import model.Event;
 import model.Observant;
@@ -17,6 +22,7 @@ import ui.alert.Alert;
 import ui.stages.graphview.models.*;
 import utilities.Validator;
 import utilities.exception.BlankArgumentException;
+import io.JSONGraphIO;
 
 public class GraphRepresentationController implements Observant {
 	@FXML
@@ -152,6 +158,7 @@ public class GraphRepresentationController implements Observant {
 		
 	}
 
+	@FXML
 	public void onTableKeyPressed(KeyEvent event) {
 		if(event.getCode() == KeyCode.DELETE && tableView.getEditingCell() == null) {
 			var cells = tableView.getSelectionModel().getSelectedCells();
@@ -264,6 +271,43 @@ public class GraphRepresentationController implements Observant {
 	
 	protected Node findNode(String name) {
 		return data.stream().filter(node -> node.getName().equals(name)).findFirst().orElse(null);
+	}
+	
+	@FXML
+	public void createNew(ActionEvent event) {
+		System.out.println("New");
+	}
+	
+	@FXML
+	public void open(ActionEvent event) {
+		System.out.println("Open");
+	}
+	
+	@FXML
+	public void save(ActionEvent event) {
+		System.out.println("Save");
+	}
+	
+	@FXML
+	public void saveAs(ActionEvent event) {
+		FileChooser chooser = new FileChooser();
+		chooser.setTitle("Save graph as");
+		chooser.getExtensionFilters().add(
+			new FileChooser.ExtensionFilter("Graph files (*.json)", "*.json")
+		);
+		chooser.setInitialFileName("graph.json");
+		
+		Stage stage = (Stage) tableView.getScene().getWindow();
+		File file = chooser.showSaveDialog(stage);
+		
+		if(file == null) return;
+		
+		try {
+			JSONGraphIO.getInstance().save(file.getPath(), graphModel.getGraph(), true);
+			Alert.info("Graph saved successfully.");
+		} catch (IOException e) {
+			Alert.error("Graph could not be saved.");
+		}
 	}
 	
 	private final GraphModel graphModel;

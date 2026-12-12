@@ -1,0 +1,20 @@
+{
+  "adjacencyList" : {
+    "A" : [ {
+      "destination" : "B",
+      "weight" : 10
+    } ],
+    "B" : [ {
+      "destination" : "A",
+      "weight" : 10
+    } ],
+    "C" : [ {
+      "destination" : "D",
+      "weight" : 1
+    } ],
+    "D" : [ {
+      "destination" : "C",
+      "weight" : 1
+    } ]
+  }
+}
