@@ -2,17 +2,21 @@ package ui.stages.graphview;
 
 import java.util.List;
 
+import core.graph.exception.InvalidWeightException;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.util.StringConverter;
 import javafx.util.converter.IntegerStringConverter;
 import model.Event;
 import model.Observant;
 import model.graph.GraphModel;
+import ui.alert.Alert;
 import ui.stages.graphview.models.*;
 import utilities.Validator;
+import utilities.exception.BlankArgumentException;
 
 public class GraphRepresentationController implements Observant {
 	@FXML
@@ -35,12 +39,18 @@ public class GraphRepresentationController implements Observant {
 		nodeColumn.setOnEditCommit(event -> {
 		    Node node = event.getRowValue();
 		    String newName = event.getNewValue();
-		    Validator.requireNonBlank(newName);
 
-		    if (node.getName().isEmpty()) {
-		        graphModel.addNode(newName);
-		    } else {
-		        graphModel.updateNodeName(node.getName(), newName);
+		    try {
+		    	Validator.requireNonBlank(newName);
+			    if (node.getName().isEmpty()) {
+			        graphModel.addNode(newName);
+			    } else {
+			        graphModel.updateNodeName(node.getName(), newName);
+			    }
+		    } catch (BlankArgumentException e) { // TODO: refactor error handling
+		    	Alert.error("Field cannot be blank.");
+		    } catch (Exception e) {
+		    	Alert.error(e.getMessage());
 		    }
 		});
 		
@@ -68,11 +78,18 @@ public class GraphRepresentationController implements Observant {
 			neighborColumn.setCellFactory(TextFieldTableCell.forTableColumn());
 			neighborColumn.setOnEditCommit(event -> {
 				Node node = event.getRowValue();
-				if(index >= node.getEdges().size()) {
-					graphModel.addEdge(node.getName(), event.getNewValue(), 1);
-				} else {
-					Edge edge = node.getEdges().get(index);
-					graphModel.updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
+				
+				try {
+					if(index >= node.getEdges().size()) {
+						graphModel.addEdge(node.getName(), event.getNewValue(), 1);
+					} else {
+						Edge edge = node.getEdges().get(index);
+						graphModel.updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
+					}
+				} catch (BlankArgumentException e) {
+					Alert.error("Field cannot be blank.");
+				} catch (Exception e) {
+					Alert.error(e.getMessage());
 				}
 			});
 			neighborColumn.setSortable(false);
@@ -87,12 +104,38 @@ public class GraphRepresentationController implements Observant {
 					return null;
 				}
 			});
-			weightColumn.setCellFactory(TextFieldTableCell.forTableColumn(new IntegerStringConverter()));
+			weightColumn.setCellFactory(TextFieldTableCell.forTableColumn(new StringConverter<Integer>() {
+
+				@Override
+				public String toString(Integer value) {
+					return value == null ? "" : value.toString();
+				}
+
+				@Override
+				public Integer fromString(String string) {
+					try {
+						return Integer.parseInt(string.trim());
+					} catch (NumberFormatException e) {
+						Alert.error(InvalidWeightException.MESSAGE);
+						return null;
+					}
+				}
+			}));
 			weightColumn.setOnEditCommit(event -> {
 				Node node = event.getRowValue();
-				if(index < node.getEdges().size()) {
-					Edge edge = node.getEdges().get(index);
-					graphModel.updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
+				
+				Integer newValue = event.getNewValue();
+				if(newValue == null) return;
+				
+				try {
+					if(index < node.getEdges().size()) {
+						Edge edge = node.getEdges().get(index);
+						graphModel.updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
+					}
+				} catch (BlankArgumentException e) {
+					Alert.error("Field cannot be blank");
+				} catch (Exception e) {
+					Alert.error(e.getMessage());
 				}
 			});
 			weightColumn.setSortable(false);
