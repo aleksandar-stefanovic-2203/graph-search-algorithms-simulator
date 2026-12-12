@@ -75,6 +75,8 @@ public class GraphRepresentationController implements Observant {
 					graphModel.updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
 				}
 			});
+			neighborColumn.setSortable(false);
+			neighborColumn.setReorderable(false);
 			
 			TableColumn<Node, Integer> weightColumn = new TableColumn<>("Weight");
 			weightColumn.setCellValueFactory(cellData -> {
@@ -93,9 +95,12 @@ public class GraphRepresentationController implements Observant {
 					graphModel.updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
 				}
 			});
+			weightColumn.setSortable(false);
+			weightColumn.setReorderable(false);
 			
 			TableColumn<Node, String> edgeColumn = new TableColumn<>("Edge " + (i + 1));
-			edgeColumn.getColumns().addAll(neighborColumn, weightColumn);
+			edgeColumn.getColumns().add(neighborColumn);
+			edgeColumn.getColumns().add(weightColumn);
 			edgeColumn.setSortable(false);
 			edgeColumn.setReorderable(false);
 			tableView.getColumns().add(edgeColumn);
@@ -116,6 +121,9 @@ public class GraphRepresentationController implements Observant {
 			case "NODE_REMOVED" -> {
 				String nodeName = (String) eventArgs.get(0);
 				data.removeIf(node -> node.getName().equals(nodeName));
+				data.forEach(node -> {
+					node.getEdges().removeIf(edge -> edge.getDestination().equals(nodeName));
+				});
 			}
 			
 			case "EDGE_ADDED" -> {
@@ -138,9 +146,18 @@ public class GraphRepresentationController implements Observant {
 			case "UPDATE_NODE_NAME" -> {
 				String oldNodeName = (String) eventArgs.get(0);
 				String newNodeName = (String) eventArgs.get(1);
+				
 				Node source = findNode(oldNodeName);
-				if (source != null)
-					source.setName(newNodeName);
+				if (source == null || oldNodeName.equals(newNodeName))
+					break;
+				
+				source.setName(newNodeName);
+				data.forEach(node -> {
+					node.getEdges().forEach(edge -> {
+						if(edge.getDestination().equals(oldNodeName))
+							edge.setDestination(newNodeName);
+					});
+				});
 			}
 			
 			case "UPDATE_NEIGHBOR_NAME" -> {
