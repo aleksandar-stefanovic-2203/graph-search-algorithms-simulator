@@ -37,7 +37,7 @@ public class GraphRepresentationController implements Observant {
 		tableView.getSelectionModel().setCellSelectionEnabled(true);
 		nodeColumn.setCellValueFactory(cellData -> cellData.getValue().nameProperty());
 		nodeColumn.setCellFactory(TextFieldTableCell.forTableColumn());
-		nodeColumn.setOnEditCommit(event -> {
+		nodeColumn.setOnEditCommit(event -> { // TODO: extract to method
 		    Node node = event.getRowValue();
 		    String newName = event.getNewValue();
 
@@ -162,7 +162,7 @@ public class GraphRepresentationController implements Observant {
 			
 			if(node.getName().isBlank()) return;
 			
-			TableColumn<Node, ?> column = pos.getTableColumn();
+			var column = pos.getTableColumn();
 			
 			try {
 				if (column == nodeColumn) {
@@ -180,8 +180,8 @@ public class GraphRepresentationController implements Observant {
 		}
 	}
 	
-	protected int getEdgeIndex(TableColumn<Node, ?> column) {
-		TableColumnBase<Node, ?> parent = column.getParentColumn();
+	protected int getEdgeIndex(TableColumnBase<?, ?> column) {
+		var parent = column.getParentColumn();
 		if(parent == null) return -1;
 		return tableView.getColumns().indexOf(parent) - 1;
 	}
