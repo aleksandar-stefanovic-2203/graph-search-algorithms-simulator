@@ -8,8 +8,8 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.input.*;
 import javafx.util.StringConverter;
-import javafx.util.converter.IntegerStringConverter;
 import model.Event;
 import model.Observant;
 import model.graph.GraphModel;
@@ -34,6 +34,7 @@ public class GraphRepresentationController implements Observant {
 	
 	@FXML
 	private void initialize() {
+		tableView.getSelectionModel().setCellSelectionEnabled(true);
 		nodeColumn.setCellValueFactory(cellData -> cellData.getValue().nameProperty());
 		nodeColumn.setCellFactory(TextFieldTableCell.forTableColumn());
 		nodeColumn.setOnEditCommit(event -> {
@@ -151,6 +152,40 @@ public class GraphRepresentationController implements Observant {
 		
 	}
 
+	public void onTableKeyPressed(KeyEvent event) {
+		if(event.getCode() == KeyCode.DELETE && tableView.getEditingCell() == null) {
+			var cells = tableView.getSelectionModel().getSelectedCells();
+			if(cells.isEmpty()) return;
+			
+			var pos = cells.get(0);
+			Node node = tableView.getItems().get(pos.getRow());
+			
+			if(node.getName().isBlank()) return;
+			
+			TableColumn<Node, ?> column = pos.getTableColumn();
+			
+			try {
+				if (column == nodeColumn) {
+					graphModel.removeNode(node.getName());
+				} else {
+					int edgeIndex = getEdgeIndex(column);
+					if(edgeIndex >= 0 && edgeIndex < node.getEdges().size()) {
+						Edge edge = node.getEdges().get(edgeIndex);
+						graphModel.removeEdge(node.getName(), edge.getDestination());
+					}
+				}
+			} catch (Exception e) {
+				Alert.error(e.getMessage());
+			}
+		}
+	}
+	
+	protected int getEdgeIndex(TableColumn<Node, ?> column) {
+		TableColumnBase<Node, ?> parent = column.getParentColumn();
+		if(parent == null) return -1;
+		return tableView.getColumns().indexOf(parent) - 1;
+	}
+	
 	@Override
 	public void update(Event event) {
 		String eventType = event.getType();

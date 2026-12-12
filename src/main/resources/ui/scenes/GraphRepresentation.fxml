@@ -41,7 +41,7 @@
           </Menu>
         </menus>
       </MenuBar>
-      <TableView fx:id="tableView" editable="true" layoutX="22.0" layoutY="41.0" prefHeight="345.0" prefWidth="556.0">
+      <TableView fx:id="tableView" editable="true" layoutX="22.0" layoutY="41.0" onKeyPressed="#onTableKeyPressed" prefHeight="345.0" prefWidth="556.0">
         <columns>
           <TableColumn fx:id="nodeColumn" prefWidth="75.0" reorderable="false" resizable="false" sortable="false" text="Node" />
         </columns>

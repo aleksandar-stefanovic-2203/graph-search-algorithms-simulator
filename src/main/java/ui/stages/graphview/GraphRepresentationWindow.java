@@ -9,11 +9,12 @@ public class GraphRepresentationWindow extends Window {
 	
 	public GraphRepresentationWindow(Object controller) {
 		super(controller);
-	}	
+	}
 	
 	@Override
 	protected String getSceneDocumentName() { return SCENE_DOCUMENT_NAME; }
 
 	@Override
 	protected String getStylesheetDocumentName() { return STYLESHEET_DOCUMENT_NAME; }
+	
 }
