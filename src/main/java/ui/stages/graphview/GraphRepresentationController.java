@@ -1,0 +1,175 @@
+package ui.stages.graphview;
+
+import java.util.List;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.util.converter.IntegerStringConverter;
+import model.Event;
+import model.Observant;
+import model.graph.GraphModel;
+import ui.stages.graphview.models.*;
+import utilities.Validator;
+
+public class GraphRepresentationController implements Observant {
+	@FXML
+	private TableView<Node> tableView;
+	
+	@FXML
+	private TableColumn<Node, String> nodeColumn;
+	
+	private ObservableList<Node> data = FXCollections.observableArrayList();
+	
+	public GraphRepresentationController(GraphModel graphModel) {
+		this.graphModel = graphModel;
+		graphModel.subscribe(this);
+	}
+	
+	@FXML
+	private void initialize() {
+		nodeColumn.setCellValueFactory(cellData -> cellData.getValue().nameProperty());
+		nodeColumn.setCellFactory(TextFieldTableCell.forTableColumn());
+		nodeColumn.setOnEditCommit(event -> {
+		    Node node = event.getRowValue();
+		    String newName = event.getNewValue();
+		    Validator.requireNonBlank(newName);
+
+		    if (node.getName().isEmpty()) {
+		        graphModel.addNode(newName);
+		    } else {
+		        graphModel.updateNodeName(node.getName(), newName);
+		    }
+		});
+		
+		tableView.setItems(data);
+		tableView.getItems().add(new Node(""));
+		refreshTableView();
+	}
+	
+	protected void refreshTableView() {
+		int maxNumOfEdges = data.stream().mapToInt(node -> node.getEdges().size()).max().orElse(0);		
+		tableView.getColumns().removeIf(column -> column != nodeColumn);
+		
+		for (int i = 0; i <= maxNumOfEdges; i++) {
+			final int index = i;
+			
+			TableColumn<Node, String> neighborColumn = new TableColumn<>("Neighbor");
+			neighborColumn.setCellValueFactory(cellData -> {
+				List<Edge> edges = cellData.getValue().getEdges();
+				if (index < edges.size()) {
+					return edges.get(index).destinationProperty();
+				} else {
+					return null;
+				}
+			});
+			neighborColumn.setCellFactory(TextFieldTableCell.forTableColumn());
+			neighborColumn.setOnEditCommit(event -> {
+				Node node = event.getRowValue();
+				if(index >= node.getEdges().size()) {
+					graphModel.addEdge(node.getName(), event.getNewValue(), 1);
+				} else {
+					Edge edge = node.getEdges().get(index);
+					graphModel.updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
+				}
+			});
+			
+			TableColumn<Node, Integer> weightColumn = new TableColumn<>("Weight");
+			weightColumn.setCellValueFactory(cellData -> {
+				ObservableList<Edge> edges = cellData.getValue().getEdges();
+				if (index < edges.size()) {
+					return edges.get(index).weightProperty().asObject();
+				} else {
+					return null;
+				}
+			});
+			weightColumn.setCellFactory(TextFieldTableCell.forTableColumn(new IntegerStringConverter()));
+			weightColumn.setOnEditCommit(event -> {
+				Node node = event.getRowValue();
+				if(index < node.getEdges().size()) {
+					Edge edge = node.getEdges().get(index);
+					graphModel.updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
+				}
+			});
+			
+			TableColumn<Node, String> edgeColumn = new TableColumn<>("Edge " + (i + 1));
+			edgeColumn.getColumns().addAll(neighborColumn, weightColumn);
+			edgeColumn.setSortable(false);
+			edgeColumn.setReorderable(false);
+			tableView.getColumns().add(edgeColumn);
+		}
+		
+	}
+
+	@Override
+	public void update(Event event) {
+		String eventType = event.getType();
+		List<Object> eventArgs = event.getArgs();
+		switch (eventType) {
+			case "NODE_ADDED" -> {
+				String nodeName = (String) eventArgs.get(0);
+				data.add(data.size() - 1, new Node(nodeName));
+			}
+			
+			case "NODE_REMOVED" -> {
+				String nodeName = (String) eventArgs.get(0);
+				data.removeIf(node -> node.getName().equals(nodeName));
+			}
+			
+			case "EDGE_ADDED" -> {
+				String sourceNodeName = (String) eventArgs.get(0);
+				String targetNodeName = (String) eventArgs.get(1);
+				Integer edgeWeight = (Integer) eventArgs.get(2);
+				Node source = findNode(sourceNodeName);
+				if (source != null)
+					source.getEdges().add(new Edge(targetNodeName, edgeWeight));
+			}
+			
+			case "EDGE_REMOVED" -> {
+				String sourceNodeName = (String) eventArgs.get(0);
+				String targetNodeName = (String) eventArgs.get(1);
+				Node source = findNode(sourceNodeName);
+				if (source != null)
+					source.getEdges().removeIf(edge -> edge.getDestination().equals(targetNodeName));
+			}
+			
+			case "UPDATE_NODE_NAME" -> {
+				String oldNodeName = (String) eventArgs.get(0);
+				String newNodeName = (String) eventArgs.get(1);
+				Node source = findNode(oldNodeName);
+				if (source != null)
+					source.setName(newNodeName);
+			}
+			
+			case "UPDATE_NEIGHBOR_NAME" -> {
+				String nodeName = (String) eventArgs.get(0);
+				String oldNeighborName = (String) eventArgs.get(1);
+				String newNeighborName = (String) eventArgs.get(2);
+				Node source = findNode(nodeName);
+				if (source != null) source.getEdges().stream()
+					.filter(edge -> edge.getDestination().equals(oldNeighborName)).findFirst()
+					.ifPresent(edge -> edge.setDestination(newNeighborName));
+			}
+			
+			case "UPDATE_EDGE_WEIGHT" -> {
+				String sourceNodeName = (String) eventArgs.get(0);
+				String targetNodeName = (String) eventArgs.get(1);
+				Integer newEdgeWeight = (Integer) eventArgs.get(2);
+				Node source = findNode(sourceNodeName);
+				if (source != null) source.getEdges().stream()
+					.filter(edge -> edge.getDestination().equals(targetNodeName)).findFirst()
+					.ifPresent(edge -> edge.setWeight(newEdgeWeight));
+			}
+		}
+		
+		refreshTableView();
+	}
+	
+	protected Node findNode(String name) {
+		return data.stream().filter(node -> node.getName().equals(name)).findFirst().orElse(null);
+	}
+	
+	private final GraphModel graphModel;
+}

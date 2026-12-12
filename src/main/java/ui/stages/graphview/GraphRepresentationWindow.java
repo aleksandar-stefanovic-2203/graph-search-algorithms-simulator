@@ -1,0 +1,19 @@
+package ui.stages.graphview;
+
+import ui.stages.Window;
+
+public class GraphRepresentationWindow extends Window {
+	
+	private static final String SCENE_DOCUMENT_NAME = "GraphRepresentation.fxml";
+	private static final String STYLESHEET_DOCUMENT_NAME = "GraphRepresentation.css";
+	
+	public GraphRepresentationWindow(Object controller) {
+		super(controller);
+	}	
+	
+	@Override
+	protected String getSceneDocumentName() { return SCENE_DOCUMENT_NAME; }
+
+	@Override
+	protected String getStylesheetDocumentName() { return STYLESHEET_DOCUMENT_NAME; }
+}

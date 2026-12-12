@@ -9,7 +9,7 @@
 <?import javafx.scene.input.KeyCodeCombination?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.stages.graphview.GraphRepresentationController">
    <children>
       <MenuBar prefHeight="25.0" prefWidth="600.0">
         <menus>
@@ -41,10 +41,9 @@
           </Menu>
         </menus>
       </MenuBar>
-      <TableView fx:id="tableView" layoutX="22.0" layoutY="41.0" prefHeight="345.0" prefWidth="556.0">
+      <TableView fx:id="tableView" editable="true" layoutX="22.0" layoutY="41.0" prefHeight="345.0" prefWidth="556.0">
         <columns>
           <TableColumn fx:id="nodeColumn" prefWidth="75.0" reorderable="false" resizable="false" sortable="false" text="Node" />
-          <TableColumn fx:id="neighborsColumn" prefWidth="75.0" reorderable="false" resizable="false" sortable="false" text="Neighbors" />
         </columns>
       </TableView>
    </children>
