@@ -34,8 +34,14 @@ public class GraphRepresentationController implements Observant {
 	@FXML
 	private TableColumn<Node, String> nodeColumn;
 	
+	@FXML
+	private MenuItem saveMenuItem;
+	
 	private final ObservableList<Node> data = FXCollections.observableArrayList();
 	private final GraphTableSynchronizer synchronizer = new GraphTableSynchronizer(data);
+	
+	private boolean canSave = false;
+	private File file = null;
 	
 	public GraphRepresentationController(GraphModel graphModel) {
 		this.graphModel = graphModel;
@@ -187,6 +193,12 @@ public class GraphRepresentationController implements Observant {
 	public void update(Event event) {
 		synchronizer.apply(event);
 		refreshTableView();
+		canSave = true;
+	}
+	
+	@FXML
+	public void onMenuValidation() {
+		saveMenuItem.setDisable(!canSave);
 	}
 	
 	@FXML
@@ -201,7 +213,8 @@ public class GraphRepresentationController implements Observant {
 	
 	@FXML
 	public void save(ActionEvent event) {
-		System.out.println("Save");
+		if(file == null) saveAs(event);
+		else saveGraph(true);
 	}
 	
 	@FXML
@@ -214,13 +227,18 @@ public class GraphRepresentationController implements Observant {
 		chooser.setInitialFileName("graph.json");
 		
 		Stage stage = (Stage) tableView.getScene().getWindow();
-		File file = chooser.showSaveDialog(stage);
 		
+		file = chooser.showSaveDialog(stage);
 		if(file == null) return;
 		
+		saveGraph(true);
+	}
+	
+	private void saveGraph(boolean force) {
 		try {
-			JSONGraphIO.getInstance().save(file.getPath(), graphModel.getGraph(), true);
+			JSONGraphIO.getInstance().save(file.getPath(), graphModel.getGraph(), force);
 			Alert.info("Graph saved successfully.");
+			canSave = false;
 		} catch (IOException e) {
 			Alert.error("Graph could not be saved.");
 		}
