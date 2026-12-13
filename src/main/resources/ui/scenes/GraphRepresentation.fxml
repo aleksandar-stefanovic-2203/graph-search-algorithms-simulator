@@ -43,7 +43,7 @@
       </MenuBar>
       <TableView fx:id="tableView" editable="true" layoutX="22.0" layoutY="41.0" onKeyPressed="#onTableKeyPressed" prefHeight="345.0" prefWidth="556.0">
         <columns>
-          <TableColumn fx:id="nodeColumn" prefWidth="75.0" reorderable="false" resizable="false" sortable="false" text="Node" />
+          <TableColumn fx:id="nodeColumn" onEditCommit="#onNodeEditCommit" prefWidth="75.0" reorderable="false" resizable="false" sortable="false" text="Node" />
         </columns>
       </TableView>
    </children>
