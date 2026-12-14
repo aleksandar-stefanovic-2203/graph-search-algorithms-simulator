@@ -13,7 +13,9 @@ public class GraphEvent extends Event {
 			Map.entry("EDGE_REMOVED",         new Class<?>[]{ String.class, String.class }),
 			Map.entry("UPDATE_NODE_NAME",     new Class<?>[]{ String.class, String.class }),
 			Map.entry("UPDATE_NEIGHBOR_NAME", new Class<?>[]{ String.class, String.class, String.class }),
-			Map.entry("UPDATE_EDGE_WEIGHT",   new Class<?>[]{ String.class, String.class, Integer.class })
+			Map.entry("UPDATE_EDGE_WEIGHT",   new Class<?>[]{ String.class, String.class, Integer.class }),
+			Map.entry("GRAPH_CLEARED",        new Class<?>[] {}),
+			Map.entry("GRAPH_LOADED",         new Class<?>[] {})
 	);
 	
 	protected GraphEvent(String type, Object... args) {

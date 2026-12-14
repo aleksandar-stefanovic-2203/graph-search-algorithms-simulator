@@ -1,13 +1,14 @@
 {
   "adjacencyList" : {
     "a" : [ {
-      "destination" : "d",
-      "weight" : 10
-    } ],
-    "b" : [ {
-      "destination" : "a",
+      "destination" : "b",
       "weight" : 1
     } ],
+    "b" : [ {
+      "destination" : "c",
+      "weight" : 1
+    } ],
+    "c" : [ ],
     "d" : [ ]
   }
 }

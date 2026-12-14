@@ -139,6 +139,10 @@ public class Graph {
 		neighbor.setWeight(weight);
 	}
 	
+	public void clear() {
+		adjacencyList = new HashMap<>();
+	}
+	
 	public boolean nodeExists(String node) {
 		Validator.requireNonBlank(node);
 		return adjacencyList.containsKey(node);

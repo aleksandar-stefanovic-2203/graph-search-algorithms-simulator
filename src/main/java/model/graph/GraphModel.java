@@ -48,6 +48,16 @@ public class GraphModel extends Model {
 		notifyObservers(new GraphEvent("UPDATE_EDGE_WEIGHT", startNode, endNode, newWeight));
 	}
 	
+	public void clear() {
+		graph.clear();
+		notifyObservers(new GraphEvent("GRAPH_CLEARED"));
+	}
+	
+	public void load(Graph graph) {
+		this.graph = graph;
+		notifyObservers(new GraphEvent("GRAPH_LOADED"));
+	}
+	
 	private Graph graph;
 	
 }

@@ -4,7 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
-import core.graph.exception.InvalidWeightException;
+import core.graph.Graph;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -15,7 +15,6 @@ import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.input.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javafx.util.StringConverter;
 import model.Event;
 import model.Observant;
 import model.graph.GraphModel;
@@ -38,7 +37,7 @@ public class GraphRepresentationController implements Observant {
 	private MenuItem saveMenuItem;
 	
 	private final ObservableList<Node> data = FXCollections.observableArrayList();
-	private final GraphTableSynchronizer synchronizer = new GraphTableSynchronizer(data);
+	private final GraphTableSynchronizer synchronizer = new GraphTableSynchronizer(this);
 	
 	private boolean canSave = false;
 	private File file = null;
@@ -46,6 +45,14 @@ public class GraphRepresentationController implements Observant {
 	public GraphRepresentationController(GraphModel graphModel) {
 		this.graphModel = graphModel;
 		graphModel.subscribe(this);
+	}
+	
+	ObservableList<Node> getData() {
+		return data;
+	}
+	
+	GraphModel getGraphModel() {
+		return graphModel;
 	}
 	
 	@FXML
@@ -202,13 +209,41 @@ public class GraphRepresentationController implements Observant {
 	}
 	
 	@FXML
-	public void createNew(ActionEvent event) {
-		System.out.println("New");
+	public void createNew(ActionEvent event) { // TODO: extract file handling to separate class
+		if(saveIfNeeded(event)) {
+			graphModel.clear();
+			file = null;
+			canSave = false;
+		}
 	}
 	
 	@FXML
 	public void open(ActionEvent event) {
-		System.out.println("Open");
+		if(saveIfNeeded(event)) {
+			FileChooser chooser = new FileChooser();
+			chooser.setTitle("Open graph");
+			chooser.getExtensionFilters().add(
+				new FileChooser.ExtensionFilter("Graph files (*.json)", "*.json")
+			);
+			Stage stage = (Stage) tableView.getScene().getWindow();
+			file = chooser.showOpenDialog(stage);
+			if(file == null) return;
+			
+			loadGraph();
+		}
+	}
+
+	private boolean saveIfNeeded(ActionEvent event) {
+		if(!canSave) return true;
+		
+		ButtonType choice = Alert.confirm("There are unsaved changes. Do you want to save?");
+		
+		if(choice == ButtonType.YES) {
+			save(event);
+			return !canSave;
+		}
+		
+		return choice == ButtonType.NO;
 	}
 	
 	@FXML
@@ -244,5 +279,17 @@ public class GraphRepresentationController implements Observant {
 		}
 	}
 	
+	private void loadGraph() {
+		try {
+			Graph graph = JSONGraphIO.getInstance().load(file.getPath());
+			graphModel.load(graph);
+			Alert.info("Graph loaded successfully.");
+			canSave = false;
+		} catch (IOException e) {
+			Alert.error("Graph could not be loaded.");
+		}
+	}
+	
 	private final GraphModel graphModel;
+	
 }
