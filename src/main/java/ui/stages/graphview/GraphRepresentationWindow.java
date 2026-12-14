@@ -8,7 +8,7 @@ public class GraphRepresentationWindow extends Window {
 	private static final String SCENE_DOCUMENT_NAME = "GraphRepresentation.fxml";
 	private static final String STYLESHEET_DOCUMENT_NAME = "GraphRepresentation.css";
 	
-	public GraphRepresentationWindow(Object controller) {
+	public GraphRepresentationWindow(GraphRepresentationController controller) {
 		super(controller);
 	}
 	
@@ -22,5 +22,10 @@ public class GraphRepresentationWindow extends Window {
 	protected void setupStage(Stage stage) {
 		stage.setTitle("Graph representation");
 		stage.setResizable(false);
+		stage.setOnCloseRequest(event -> {
+			if(!((GraphRepresentationController)controller).saveIfNeeded()) {
+				event.consume();
+			}
+		});
 	}
 }

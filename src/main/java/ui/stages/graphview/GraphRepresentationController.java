@@ -210,7 +210,7 @@ public class GraphRepresentationController implements Observant {
 	
 	@FXML
 	public void createNew(ActionEvent event) { // TODO: extract file handling to separate class
-		if(saveIfNeeded(event)) {
+		if(saveIfNeeded()) {
 			graphModel.clear();
 			file = null;
 			canSave = false;
@@ -219,7 +219,7 @@ public class GraphRepresentationController implements Observant {
 	
 	@FXML
 	public void open(ActionEvent event) {
-		if(saveIfNeeded(event)) {
+		if(saveIfNeeded()) {
 			FileChooser chooser = new FileChooser();
 			chooser.setTitle("Open graph");
 			chooser.getExtensionFilters().add(
@@ -233,13 +233,13 @@ public class GraphRepresentationController implements Observant {
 		}
 	}
 
-	private boolean saveIfNeeded(ActionEvent event) {
+	protected boolean saveIfNeeded() {
 		if(!canSave) return true;
 		
 		ButtonType choice = Alert.confirm("There are unsaved changes. Do you want to save?");
 		
 		if(choice == ButtonType.YES) {
-			save(event);
+			save(null);
 			return !canSave;
 		}
 		

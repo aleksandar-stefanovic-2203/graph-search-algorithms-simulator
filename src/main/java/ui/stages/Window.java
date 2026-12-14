@@ -36,6 +36,6 @@ public abstract class Window {
 	
 	protected void setupStage(Stage stage) {}
 	
-	private final Object controller;
+	protected final Object controller;
 	
 }
