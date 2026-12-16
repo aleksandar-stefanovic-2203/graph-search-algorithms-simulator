@@ -2,6 +2,8 @@ package ui.stages.graphview;
 
 import java.util.List;
 
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -14,11 +16,11 @@ import model.Event;
 import model.Observant;
 import model.graph.GraphModel;
 import ui.alert.Alert;
+import ui.stages.graphview.handlers.EdgeColumnFactory;
 import ui.stages.graphview.handlers.GraphFileHandler;
 import ui.stages.graphview.handlers.GraphTableSynchronizer;
 import ui.stages.graphview.models.*;
 import utilities.Validator;
-import utilities.WeightStringConverter;
 import utilities.exception.BlankArgumentException;
 
 // TODO: fix bug: application continues after closing window when using arrow keys to navigate table
@@ -35,6 +37,7 @@ public class GraphRepresentationController implements Observant {
 	private final ObservableList<Node> data = FXCollections.observableArrayList();
 	private final GraphTableSynchronizer synchronizer = new GraphTableSynchronizer(this);
 	private final GraphFileHandler fileHandler = new GraphFileHandler(this);
+	private final EdgeColumnFactory edgeColumnFactory = new EdgeColumnFactory(this);
 	
 	public GraphRepresentationController(GraphModel graphModel) {
 		this.graphModel = graphModel;
@@ -73,75 +76,61 @@ public class GraphRepresentationController implements Observant {
 		tableView.getColumns().removeIf(column -> column != nodeColumn);
 		
 		for (int i = 0; i <= maxNumOfEdges; i++) {
-			final int index = i;
-			
-			TableColumn<Node, String> neighborColumn = new TableColumn<>("Neighbor");
-			neighborColumn.setCellValueFactory(cellData -> {
-				List<Edge> edges = cellData.getValue().getEdges();
-				if (index < edges.size()) {
-					return edges.get(index).destinationProperty();
-				} else {
-					return null;
-				}
-			});
-			neighborColumn.setCellFactory(TextFieldTableCell.forTableColumn());
-			neighborColumn.setOnEditCommit(event -> {
-				Node node = event.getRowValue();
-				
-				try {
-					if(index >= node.getEdges().size()) {
-						graphModel.addEdge(node.getName(), event.getNewValue(), 1);
-					} else {
-						Edge edge = node.getEdges().get(index);
-						graphModel.updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
-					}
-				} catch (BlankArgumentException e) {
-					Alert.error("Field cannot be blank.");
-				} catch (Exception e) {
-					Alert.error(e.getMessage());
-				}
-			});
-			neighborColumn.setSortable(false);
-			neighborColumn.setReorderable(false);
-			
-			TableColumn<Node, Integer> weightColumn = new TableColumn<>("Weight");
-			weightColumn.setCellValueFactory(cellData -> {
-				ObservableList<Edge> edges = cellData.getValue().getEdges();
-				if (index < edges.size()) {
-					return edges.get(index).weightProperty().asObject();
-				} else {
-					return null;
-				}
-			});
-			weightColumn.setCellFactory(TextFieldTableCell.forTableColumn(new WeightStringConverter()));
-			weightColumn.setOnEditCommit(event -> {
-				Node node = event.getRowValue();
-				
-				Integer newValue = event.getNewValue();
-				if(newValue == null) return;
-				
-				try {
-					if(index < node.getEdges().size()) {
-						Edge edge = node.getEdges().get(index);
-						graphModel.updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
-					}
-				} catch (BlankArgumentException e) {
-					Alert.error("Field cannot be blank");
-				} catch (Exception e) {
-					Alert.error(e.getMessage());
-				}
-			});
-			weightColumn.setSortable(false);
-			weightColumn.setReorderable(false);
-			
-			TableColumn<Node, String> edgeColumn = new TableColumn<>("Edge " + (i + 1));
-			edgeColumn.getColumns().add(neighborColumn);
-			edgeColumn.getColumns().add(weightColumn);
-			edgeColumn.setSortable(false);
-			edgeColumn.setReorderable(false);
+			TableColumn<Node, String> edgeColumn = edgeColumnFactory.create(i);
 			tableView.getColumns().add(edgeColumn);
 		}
 		
+	}
+
+	public StringProperty neighborCellValue(int index, Node node) {
+		List<Edge> edges = node.getEdges();
+		if (index < edges.size()) {
+			return edges.get(index).destinationProperty();
+		}
+		return null;
+	}
+
+	public IntegerProperty weightCellValue(int index, Node node) {
+		ObservableList<Edge> edges = node.getEdges();
+		if (index < edges.size()) {
+			return edges.get(index).weightProperty();
+		}
+		return null;
+	}
+
+	public void onNeighborEditCommit(CellEditEvent<Node, String> event, int index) {
+		Node node = event.getRowValue();
+
+		try {
+			if(index >= node.getEdges().size()) {
+				graphModel.addEdge(node.getName(), event.getNewValue(), 1);
+			} else {
+				Edge edge = node.getEdges().get(index);
+				graphModel.updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
+			}
+		} catch (BlankArgumentException e) {
+			Alert.error("Field cannot be blank.");
+		} catch (Exception e) {
+			Alert.error(e.getMessage());
+		}
+	}
+
+	public void onWeightEditCommit(CellEditEvent<Node, Integer> event, int index) {
+		Node node = event.getRowValue();
+
+		Integer newValue = event.getNewValue();
+		if(newValue == null) return;
+
+		try {
+			if(index < node.getEdges().size()) {
+				Edge edge = node.getEdges().get(index);
+				graphModel.updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
+			}
+		} catch (BlankArgumentException e) {
+			Alert.error("Field cannot be blank");
+		} catch (Exception e) {
+			Alert.error(e.getMessage());
+		}
 	}
 
 	@FXML
