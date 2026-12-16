@@ -15,13 +15,12 @@ import javafx.scene.input.*;
 import model.Event;
 import model.Observant;
 import model.graph.GraphModel;
-import ui.alert.Alert;
+import ui.handlers.ActionHandler;
 import ui.stages.graphview.handlers.EdgeColumnFactory;
 import ui.stages.graphview.handlers.GraphFileHandler;
 import ui.stages.graphview.handlers.GraphTableSynchronizer;
 import ui.stages.graphview.models.*;
 import utilities.Validator;
-import utilities.exception.BlankArgumentException;
 
 // TODO: fix bug: application continues after closing window when using arrow keys to navigate table
 public class GraphRepresentationController implements Observant {
@@ -100,19 +99,14 @@ public class GraphRepresentationController implements Observant {
 
 	public void onNeighborEditCommit(CellEditEvent<Node, String> event, int index) {
 		Node node = event.getRowValue();
-
-		try {
+		ActionHandler.execute(() -> {
 			if(index >= node.getEdges().size()) {
 				graphModel.addEdge(node.getName(), event.getNewValue(), 1);
 			} else {
 				Edge edge = node.getEdges().get(index);
 				graphModel.updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
 			}
-		} catch (BlankArgumentException e) {
-			Alert.error("Field cannot be blank.");
-		} catch (Exception e) {
-			Alert.error(e.getMessage());
-		}
+		});
 	}
 
 	public void onWeightEditCommit(CellEditEvent<Node, Integer> event, int index) {
@@ -121,16 +115,12 @@ public class GraphRepresentationController implements Observant {
 		Integer newValue = event.getNewValue();
 		if(newValue == null) return;
 
-		try {
+		ActionHandler.execute(() -> {
 			if(index < node.getEdges().size()) {
 				Edge edge = node.getEdges().get(index);
 				graphModel.updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
 			}
-		} catch (BlankArgumentException e) {
-			Alert.error("Field cannot be blank");
-		} catch (Exception e) {
-			Alert.error(e.getMessage());
-		}
+		});
 	}
 
 	@FXML
@@ -138,18 +128,14 @@ public class GraphRepresentationController implements Observant {
 		Node node = event.getRowValue();
 	    String newName = event.getNewValue();
 
-	    try {
+	    ActionHandler.execute(() -> {
 	    	Validator.requireNonBlank(newName);
 		    if (node.getName().isEmpty()) {
 		        graphModel.addNode(newName);
 		    } else {
 		        graphModel.updateNodeName(node.getName(), newName);
 		    }
-	    } catch (BlankArgumentException e) { // TODO: refactor error handling
-	    	Alert.error("Field cannot be blank.");
-	    } catch (Exception e) {
-	    	Alert.error(e.getMessage());
-	    }
+	    });
 	}
 	
 	@FXML
@@ -165,7 +151,7 @@ public class GraphRepresentationController implements Observant {
 			
 			var column = pos.getTableColumn();
 			
-			try {
+			ActionHandler.execute(() -> {
 				if (column == nodeColumn) {
 					graphModel.removeNode(node.getName());
 				} else {
@@ -175,9 +161,7 @@ public class GraphRepresentationController implements Observant {
 						graphModel.removeEdge(node.getName(), edge.getDestination());
 					}
 				}
-			} catch (Exception e) {
-				Alert.error(e.getMessage());
-			}
+			});
 		}
 	}
 	
