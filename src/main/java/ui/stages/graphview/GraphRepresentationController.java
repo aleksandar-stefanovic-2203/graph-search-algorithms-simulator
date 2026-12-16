@@ -1,10 +1,7 @@
 package ui.stages.graphview;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.List;
 
-import core.graph.Graph;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -13,17 +10,16 @@ import javafx.scene.control.*;
 import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.input.*;
-import javafx.stage.FileChooser;
-import javafx.stage.Stage;
 import model.Event;
 import model.Observant;
 import model.graph.GraphModel;
 import ui.alert.Alert;
+import ui.stages.graphview.handlers.GraphFileHandler;
+import ui.stages.graphview.handlers.GraphTableSynchronizer;
 import ui.stages.graphview.models.*;
 import utilities.Validator;
 import utilities.WeightStringConverter;
 import utilities.exception.BlankArgumentException;
-import io.JSONGraphIO;
 
 // TODO: fix bug: application continues after closing window when using arrow keys to navigate table
 public class GraphRepresentationController implements Observant {
@@ -38,21 +34,27 @@ public class GraphRepresentationController implements Observant {
 	
 	private final ObservableList<Node> data = FXCollections.observableArrayList();
 	private final GraphTableSynchronizer synchronizer = new GraphTableSynchronizer(this);
-	
-	private boolean canSave = false;
-	private File file = null;
+	private final GraphFileHandler fileHandler = new GraphFileHandler(this);
 	
 	public GraphRepresentationController(GraphModel graphModel) {
 		this.graphModel = graphModel;
 		graphModel.subscribe(this);
 	}
 	
-	ObservableList<Node> getData() {
+	public ObservableList<Node> getData() {
 		return data;
 	}
 	
-	GraphModel getGraphModel() {
+	public GraphModel getGraphModel() {
 		return graphModel;
+	}
+	
+	public TableView<Node> getTableView() {
+		return tableView;
+	}
+	
+	public GraphFileHandler getFileHandler() {
+		return fileHandler;
 	}
 	
 	@FXML
@@ -200,94 +202,32 @@ public class GraphRepresentationController implements Observant {
 	public void update(Event event) {
 		synchronizer.apply(event);
 		refreshTableView();
-		canSave = true;
+		fileHandler.markUnsavedChanges();
 	}
 	
 	@FXML
 	public void onMenuValidation() {
-		saveMenuItem.setDisable(!canSave);
+		saveMenuItem.setDisable(!fileHandler.hasUnsavedChanges());
 	}
 	
 	@FXML
-	public void createNew(ActionEvent event) { // TODO: extract file handling to separate class
-		if(saveIfNeeded()) {
-			graphModel.clear();
-			file = null;
-			canSave = false;
-		}
+	public void createNew(ActionEvent event) {
+		fileHandler.createNewFile();
 	}
 	
 	@FXML
 	public void open(ActionEvent event) {
-		if(saveIfNeeded()) {
-			FileChooser chooser = new FileChooser();
-			chooser.setTitle("Open graph");
-			chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter("Graph files (*.json)", "*.json")
-			);
-			Stage stage = (Stage) tableView.getScene().getWindow();
-			file = chooser.showOpenDialog(stage);
-			if(file == null) return;
-			
-			loadGraph();
-		}
-	}
-
-	protected boolean saveIfNeeded() {
-		if(!canSave) return true;
-		
-		ButtonType choice = Alert.confirm("There are unsaved changes. Do you want to save?");
-		
-		if(choice == ButtonType.YES) {
-			save(null);
-			return !canSave;
-		}
-		
-		return choice == ButtonType.NO;
+		fileHandler.openFile();
 	}
 	
 	@FXML
 	public void save(ActionEvent event) {
-		if(file == null) saveAs(event);
-		else saveGraph(true);
+		fileHandler.saveFile();
 	}
 	
 	@FXML
 	public void saveAs(ActionEvent event) {
-		FileChooser chooser = new FileChooser();
-		chooser.setTitle("Save graph as");
-		chooser.getExtensionFilters().add(
-			new FileChooser.ExtensionFilter("Graph files (*.json)", "*.json")
-		);
-		chooser.setInitialFileName("graph.json");
-		
-		Stage stage = (Stage) tableView.getScene().getWindow();
-		
-		file = chooser.showSaveDialog(stage);
-		if(file == null) return;
-		
-		saveGraph(true);
-	}
-	
-	private void saveGraph(boolean force) {
-		try {
-			JSONGraphIO.getInstance().save(file.getPath(), graphModel.getGraph(), force);
-			Alert.info("Graph saved successfully.");
-			canSave = false;
-		} catch (IOException e) {
-			Alert.error("Graph could not be saved.");
-		}
-	}
-	
-	private void loadGraph() {
-		try {
-			Graph graph = JSONGraphIO.getInstance().load(file.getPath());
-			graphModel.load(graph);
-			Alert.info("Graph loaded successfully.");
-			canSave = false;
-		} catch (IOException e) {
-			Alert.error("Graph could not be loaded.");
-		}
+		fileHandler.saveFileAs();
 	}
 	
 	private final GraphModel graphModel;

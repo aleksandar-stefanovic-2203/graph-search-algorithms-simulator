@@ -23,7 +23,7 @@ public class GraphRepresentationWindow extends Window {
 		stage.setTitle("Graph representation");
 		stage.setResizable(false);
 		stage.setOnCloseRequest(event -> {
-			if(!((GraphRepresentationController)controller).saveIfNeeded()) {
+			if(!((GraphRepresentationController)controller).getFileHandler().saveFileIfNeeded()) {
 				event.consume();
 			}
 		});

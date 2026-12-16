@@ -1,10 +1,11 @@
-package ui.stages.graphview;
+package ui.stages.graphview.handlers;
 
 import java.util.List;
 import java.util.Optional;
 
 import core.graph.Graph;
 import model.Event;
+import ui.stages.graphview.GraphRepresentationController;
 import ui.stages.graphview.models.Edge;
 import ui.stages.graphview.models.Node;
 
@@ -99,6 +100,7 @@ public class GraphTableSynchronizer {
 			edges.forEach(edge -> node.getEdges().add(new Edge(edge.getDestination(), edge.getWeight())));
 			controller.getData().add(node);
 		});
+		controller.getData().add(new Node(""));
 	}
 
 	protected Node findNode(String name) {
