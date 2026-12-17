@@ -6,10 +6,12 @@ import java.util.List;
 import core.graph.Graph;
 import io.JSONGraphIO;
 import javafx.stage.FileChooser.ExtensionFilter;
+import model.ObservantController;
+import model.graph.GraphModel;
 import ui.handlers.FileHandler;
 import ui.stages.graphview.GraphRepresentationController;
 
-public class GraphFileHandler extends FileHandler<GraphRepresentationController> {
+public class GraphFileHandler extends FileHandler {
 
 	public GraphFileHandler(GraphRepresentationController controller) {
 		super(controller);
@@ -17,18 +19,18 @@ public class GraphFileHandler extends FileHandler<GraphRepresentationController>
 
 	@Override
 	protected void clear() {
-		controller.getModel().clear();
+		((GraphModel) ((ObservantController) controller).getModel()).clear();
 	}
 
 	@Override
 	protected void load() throws IOException {
 		Graph graph = JSONGraphIO.getInstance().load(getFile().getPath());
-		controller.getModel().load(graph);
+		((GraphModel) ((ObservantController) controller).getModel()).load(graph);
 	}
 
 	@Override
 	protected void save() throws IOException {
-		JSONGraphIO.getInstance().save(getFile().getPath(), controller.getModel().getGraph(), true);
+		JSONGraphIO.getInstance().save(getFile().getPath(), ((GraphModel) ((ObservantController) controller).getModel()).getGraph(), true);
 	}
 
 	@Override

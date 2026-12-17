@@ -2,16 +2,16 @@ package model;
 
 import ui.stages.Window;
 
-public abstract class Controller<W extends Window> {
+public abstract class Controller {
 	
-	private final W window;
+	private final Window window;
 	
-	protected Controller(W window) {
+	protected Controller(Window window) {
 		this.window = window;
 		this.window.setController(this);
 	}
 	
-	public final W getWindow() {
+	public final Window getWindow() {
 		return window;
 	}
 	

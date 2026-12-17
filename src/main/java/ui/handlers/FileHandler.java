@@ -10,9 +10,8 @@ import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.stage.Stage;
 import model.*;
 import ui.alert.Alert;
-import ui.stages.Window;
 
-public abstract class FileHandler<C extends Controller<? extends Window>> { // TODO: fix a bug where the file chooser asks for a file name even when saving an existing file
+public abstract class FileHandler { // TODO: fix a bug where the file chooser asks for a file name even when saving an existing file
 	
 	public final void createNewFile() {
 		if(saveFileIfNeeded()) {
@@ -101,7 +100,7 @@ public abstract class FileHandler<C extends Controller<? extends Window>> { // T
 	protected abstract List<ExtensionFilter> getFileChooserExtensionFilters();
 	protected abstract String getInitialFileName();
 	
-	protected FileHandler(C controller) {
+	protected FileHandler(Controller controller) {
 		this.controller = controller;
 	}
 	
@@ -109,7 +108,7 @@ public abstract class FileHandler<C extends Controller<? extends Window>> { // T
 		return file;
 	}
 	
-	protected C controller;
+	protected Controller controller;
 	private boolean hasUnsavedChanges = false;
 	private File file = null;
 }

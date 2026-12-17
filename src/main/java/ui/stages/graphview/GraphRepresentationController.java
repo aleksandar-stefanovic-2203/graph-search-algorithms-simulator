@@ -18,12 +18,12 @@ import model.graph.GraphModel;
 import ui.handlers.ActionHandler;
 import ui.stages.graphview.handlers.EdgeColumnFactory;
 import ui.stages.graphview.handlers.GraphFileHandler;
-import ui.stages.graphview.handlers.GraphTableSynchronizer;
+import ui.stages.graphview.handlers.GraphRepresentationEventHandler;
 import ui.stages.graphview.models.*;
 import utilities.Validator;
 
 // TODO: fix bug: application continues after closing window when using arrow keys to navigate table
-public class GraphRepresentationController extends ObservantController<GraphRepresentationWindow, GraphModel> {
+public class GraphRepresentationController extends ObservantController {
 	@FXML
 	private TableView<Node> tableView;
 	
@@ -34,12 +34,12 @@ public class GraphRepresentationController extends ObservantController<GraphRepr
 	private MenuItem saveMenuItem;
 	
 	private final ObservableList<Node> data = FXCollections.observableArrayList();
-	private final GraphTableSynchronizer synchronizer = new GraphTableSynchronizer(this);
 	private final GraphFileHandler fileHandler = new GraphFileHandler(this);
 	private final EdgeColumnFactory edgeColumnFactory = new EdgeColumnFactory(this);
 	
 	public GraphRepresentationController(GraphRepresentationWindow window, GraphModel model) {
 		super(window, model);
+		setEventHandler(new GraphRepresentationEventHandler(this));
 	}
 	
 	public ObservableList<Node> getData() {
@@ -92,10 +92,10 @@ public class GraphRepresentationController extends ObservantController<GraphRepr
 		Node node = event.getRowValue();
 		ActionHandler.execute(() -> {
 			if(index >= node.getEdges().size()) {
-				getModel().addEdge(node.getName(), event.getNewValue(), 1);
+				((GraphModel) getModel()).addEdge(node.getName(), event.getNewValue(), 1);
 			} else {
 				Edge edge = node.getEdges().get(index);
-				getModel().updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
+				((GraphModel) getModel()).updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
 			}
 		});
 	}
@@ -109,7 +109,7 @@ public class GraphRepresentationController extends ObservantController<GraphRepr
 		ActionHandler.execute(() -> {
 			if(index < node.getEdges().size()) {
 				Edge edge = node.getEdges().get(index);
-				getModel().updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
+				((GraphModel) getModel()).updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
 			}
 		});
 	}
@@ -122,9 +122,9 @@ public class GraphRepresentationController extends ObservantController<GraphRepr
 	    ActionHandler.execute(() -> {
 	    	Validator.requireNonBlank(newName);
 		    if (node.getName().isEmpty()) {
-		    	getModel().addNode(newName);
+		    	((GraphModel) getModel()).addNode(newName);
 		    } else {
-		    	getModel().updateNodeName(node.getName(), newName);
+		    	((GraphModel) getModel()).updateNodeName(node.getName(), newName);
 		    }
 	    });
 	}
@@ -144,12 +144,12 @@ public class GraphRepresentationController extends ObservantController<GraphRepr
 			
 			ActionHandler.execute(() -> {
 				if (column == nodeColumn) {
-					getModel().removeNode(node.getName());
+					((GraphModel) getModel()).removeNode(node.getName());
 				} else {
 					int edgeIndex = getEdgeIndex(column);
 					if(edgeIndex >= 0 && edgeIndex < node.getEdges().size()) {
 						Edge edge = node.getEdges().get(edgeIndex);
-						getModel().removeEdge(node.getName(), edge.getDestination());
+						((GraphModel) getModel()).removeEdge(node.getName(), edge.getDestination());
 					}
 				}
 			});
@@ -163,8 +163,7 @@ public class GraphRepresentationController extends ObservantController<GraphRepr
 	}
 	
 	@Override
-	public void update(Event event) {
-		synchronizer.apply(event);
+	protected void onEventHandled(Event event) {
 		refreshTableView();
 		fileHandler.markUnsavedChanges();
 	}

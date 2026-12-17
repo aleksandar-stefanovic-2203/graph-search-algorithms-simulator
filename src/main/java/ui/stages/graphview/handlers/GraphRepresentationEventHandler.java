@@ -5,19 +5,20 @@ import java.util.Optional;
 
 import core.graph.Graph;
 import model.Event;
+import model.graph.GraphModel;
+import ui.handlers.EventHandler;
 import ui.stages.graphview.GraphRepresentationController;
 import ui.stages.graphview.models.Edge;
 import ui.stages.graphview.models.Node;
 
-public class GraphTableSynchronizer {
+public class GraphRepresentationEventHandler extends EventHandler {
 
-	private final GraphRepresentationController controller;
-
-	public GraphTableSynchronizer(GraphRepresentationController controller) {
-		this.controller = controller;
+	public GraphRepresentationEventHandler(GraphRepresentationController controller) {
+		super(controller);
 	}
 
-	public void apply(Event event) {
+	@Override
+	public void handle(Event event) {
 		List<Object> args = event.getArgs();
 
 		switch (event.getType()) {
@@ -35,10 +36,12 @@ public class GraphTableSynchronizer {
 	}
 
 	private void addNode(String name) {
+		GraphRepresentationController controller = (GraphRepresentationController) getController();
 		controller.getData().add(controller.getData().size() - 1, new Node(name));
 	}
 
 	private void removeNode(String name) {
+		GraphRepresentationController controller = (GraphRepresentationController) getController();
 		controller.getData().removeIf(node -> node.getName().equals(name));
 		controller.getData().forEach(node -> node.getEdges().removeIf(edge -> edge.getDestination().equals(name)));
 	}
@@ -58,6 +61,7 @@ public class GraphTableSynchronizer {
 	}
 
 	private void renameNode(String oldName, String newName) {
+		GraphRepresentationController controller = (GraphRepresentationController) getController();
 		Node source = findNode(oldName);
 		if (source == null || oldName.equals(newName)) {
 			return;
@@ -88,12 +92,14 @@ public class GraphTableSynchronizer {
 	}
 	
 	private void clearGraph() {
+		GraphRepresentationController controller = (GraphRepresentationController) getController();
 		controller.getData().clear();
 		controller.getData().add(new Node(""));
 	}
 	
 	private void loadGraph() {
-		Graph graph = controller.getModel().getGraph();
+		GraphRepresentationController controller = (GraphRepresentationController) getController();
+		Graph graph = ((GraphModel) controller.getModel()).getGraph();
 		controller.getData().clear();
 		graph.getAdjacencyList().forEach((nodeName, edges) -> {
 			Node node = new Node(nodeName);
@@ -104,6 +110,7 @@ public class GraphTableSynchronizer {
 	}
 
 	protected Node findNode(String name) {
+		GraphRepresentationController controller = (GraphRepresentationController) getController();
 		return controller.getData().stream().filter(node -> node.getName().equals(name)).findFirst().orElse(null);
 	}
 }

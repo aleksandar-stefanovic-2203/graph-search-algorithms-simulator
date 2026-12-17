@@ -11,7 +11,7 @@ public abstract class Window {
 
 	protected Window() {}
 	
-	public final void setController(Controller<? extends Window> controller) {
+	public final void setController(Controller controller) {
 		this.controller = controller;
 	}
 	
@@ -45,7 +45,7 @@ public abstract class Window {
 	
 	protected void setupStage(Stage stage) {}
 	
-	protected Controller<? extends Window> controller = null;
+	protected Controller controller = null;
 	protected Stage stage = null;
 	
 }

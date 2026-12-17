@@ -1,19 +1,43 @@
 package model;
 
+import ui.handlers.EventHandler;
 import ui.stages.Window;
+import utilities.Validator;
 
-public abstract class ObservantController<W extends Window, M extends Model> extends Controller<W> implements Observant {
+public abstract class ObservantController extends Controller implements Observant {
 	
-	private final M model;
+	private final Model model;
+	private EventHandler eventHandler;
 
-    protected ObservantController(W window, M model) {
-    	super(window);
-        this.model = model;
-        this.model.subscribe(this);
-    }
-    
-    public final M getModel() {
+	protected ObservantController(Window window, Model model) {
+		super(window);
+		this.model = model;
+	}
+
+	protected final void setEventHandler(EventHandler eventHandler) {
+		if(this.eventHandler != null) {
+			throw new IllegalStateException("Event handler is already set");
+		}
+
+		Validator.requireNonNull(eventHandler);
+		this.eventHandler = eventHandler;
+		this.model.subscribe(this);
+	}
+
+	@Override
+	public final void update(Event event) {
+		if(eventHandler == null) {
+			throw new IllegalStateException("Event handler is not set");
+		}
+
+		eventHandler.handle(event);
+		onEventHandled(event);
+	}
+
+	protected void onEventHandled(Event event) {}
+
+	public final Model getModel() {
 		return model;
 	}
-    
+
 }
