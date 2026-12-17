@@ -4,8 +4,7 @@ import core.graph.Graph;
 import javafx.application.Application;
 import javafx.stage.Stage;
 import model.graph.GraphModel;
-import ui.stages.graphview.GraphRepresentationController;
-import ui.stages.graphview.GraphRepresentationWindow;
+import ui.stages.graphview.*;
 
 public class Main extends Application {
 
@@ -14,8 +13,10 @@ public class Main extends Application {
 		Graph graph = new Graph();
 		GraphModel graphModel = new GraphModel(graph);
 		
-		GraphRepresentationController graphRepresentationController = new GraphRepresentationController(graphModel);
-		new GraphRepresentationWindow(graphRepresentationController).show(primaryStage);
+		GraphRepresentationWindow window = new GraphRepresentationWindow();
+		new GraphRepresentationController(window, graphModel);
+		
+		window.show(primaryStage);
 	}
 	
 	public static void main(String[] args) { Application.launch(args); }

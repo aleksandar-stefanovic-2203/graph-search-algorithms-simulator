@@ -93,7 +93,7 @@ public class GraphTableSynchronizer {
 	}
 	
 	private void loadGraph() {
-		Graph graph = controller.getGraphModel().getGraph();
+		Graph graph = controller.getModel().getGraph();
 		controller.getData().clear();
 		graph.getAdjacencyList().forEach((nodeName, edges) -> {
 			Node node = new Node(nodeName);

@@ -8,9 +8,11 @@ import javafx.scene.control.ButtonType;
 import javafx.stage.FileChooser;
 import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.stage.Stage;
+import model.*;
 import ui.alert.Alert;
+import ui.stages.Window;
 
-public abstract class FileHandler { // TODO: fix a bug where the file chooser asks for a file name even when saving an existing file
+public abstract class FileHandler<C extends Controller<? extends Window>> { // TODO: fix a bug where the file chooser asks for a file name even when saving an existing file
 	
 	public final void createNewFile() {
 		if(saveFileIfNeeded()) {
@@ -27,7 +29,7 @@ public abstract class FileHandler { // TODO: fix a bug where the file chooser as
 			chooser.getExtensionFilters().addAll(
 				getFileChooserExtensionFilters()
 			);
-			Stage stage = getStage();
+			Stage stage = controller.getWindow().getStage();
 			file = chooser.showOpenDialog(stage);
 			if(file == null) return;
 			
@@ -52,7 +54,7 @@ public abstract class FileHandler { // TODO: fix a bug where the file chooser as
 		chooser.getExtensionFilters().addAll(
 			getFileChooserExtensionFilters()
 		);
-		Stage stage = getStage();
+		Stage stage = controller.getWindow().getStage();
 		chooser.setInitialFileName(getInitialFileName());
 		
 		file = chooser.showSaveDialog(stage);
@@ -98,9 +100,8 @@ public abstract class FileHandler { // TODO: fix a bug where the file chooser as
 	
 	protected abstract List<ExtensionFilter> getFileChooserExtensionFilters();
 	protected abstract String getInitialFileName();
-	protected abstract Stage getStage();
 	
-	protected FileHandler(Object controller) {
+	protected FileHandler(C controller) {
 		this.controller = controller;
 	}
 	
@@ -108,7 +109,7 @@ public abstract class FileHandler { // TODO: fix a bug where the file chooser as
 		return file;
 	}
 	
-	protected Object controller;
+	protected C controller;
 	private boolean hasUnsavedChanges = false;
 	private File file = null;
 }

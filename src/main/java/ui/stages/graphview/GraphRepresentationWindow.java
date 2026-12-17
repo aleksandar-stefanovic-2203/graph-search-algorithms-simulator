@@ -8,10 +8,6 @@ public class GraphRepresentationWindow extends Window {
 	private static final String SCENE_DOCUMENT_NAME = "GraphRepresentation.fxml";
 	private static final String STYLESHEET_DOCUMENT_NAME = "GraphRepresentation.css";
 	
-	public GraphRepresentationWindow(GraphRepresentationController controller) {
-		super(controller);
-	}
-	
 	@Override
 	protected String getSceneDocumentName() { return SCENE_DOCUMENT_NAME; }
 

@@ -5,14 +5,23 @@ import java.io.IOException;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.*;
 import javafx.stage.Stage;
+import model.Controller;
 
 public abstract class Window {
 
-	protected Window(Object controller) {
+	protected Window() {}
+	
+	public final void setController(Controller<? extends Window> controller) {
 		this.controller = controller;
 	}
 	
+	public final Stage getStage() {
+		return stage;
+	}
+	
 	public final void show(Stage stage) throws IOException {
+		this.stage = stage;
+		
 		FXMLLoader loader = SceneLoader.loadScene(getSceneDocumentName());
 		if(controller != null)
 			loader.setControllerFactory(_ -> controller);
@@ -36,6 +45,7 @@ public abstract class Window {
 	
 	protected void setupStage(Stage stage) {}
 	
-	protected final Object controller;
+	protected Controller<? extends Window> controller = null;
+	protected Stage stage = null;
 	
 }

@@ -13,7 +13,7 @@ import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.input.*;
 import model.Event;
-import model.Observant;
+import model.ObservantController;
 import model.graph.GraphModel;
 import ui.handlers.ActionHandler;
 import ui.stages.graphview.handlers.EdgeColumnFactory;
@@ -23,7 +23,7 @@ import ui.stages.graphview.models.*;
 import utilities.Validator;
 
 // TODO: fix bug: application continues after closing window when using arrow keys to navigate table
-public class GraphRepresentationController implements Observant {
+public class GraphRepresentationController extends ObservantController<GraphRepresentationWindow, GraphModel> {
 	@FXML
 	private TableView<Node> tableView;
 	
@@ -38,21 +38,12 @@ public class GraphRepresentationController implements Observant {
 	private final GraphFileHandler fileHandler = new GraphFileHandler(this);
 	private final EdgeColumnFactory edgeColumnFactory = new EdgeColumnFactory(this);
 	
-	public GraphRepresentationController(GraphModel graphModel) {
-		this.graphModel = graphModel;
-		graphModel.subscribe(this);
+	public GraphRepresentationController(GraphRepresentationWindow window, GraphModel model) {
+		super(window, model);
 	}
 	
 	public ObservableList<Node> getData() {
 		return data;
-	}
-	
-	public GraphModel getGraphModel() {
-		return graphModel;
-	}
-	
-	public TableView<Node> getTableView() {
-		return tableView;
 	}
 	
 	public GraphFileHandler getFileHandler() {
@@ -101,10 +92,10 @@ public class GraphRepresentationController implements Observant {
 		Node node = event.getRowValue();
 		ActionHandler.execute(() -> {
 			if(index >= node.getEdges().size()) {
-				graphModel.addEdge(node.getName(), event.getNewValue(), 1);
+				getModel().addEdge(node.getName(), event.getNewValue(), 1);
 			} else {
 				Edge edge = node.getEdges().get(index);
-				graphModel.updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
+				getModel().updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
 			}
 		});
 	}
@@ -118,7 +109,7 @@ public class GraphRepresentationController implements Observant {
 		ActionHandler.execute(() -> {
 			if(index < node.getEdges().size()) {
 				Edge edge = node.getEdges().get(index);
-				graphModel.updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
+				getModel().updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
 			}
 		});
 	}
@@ -131,9 +122,9 @@ public class GraphRepresentationController implements Observant {
 	    ActionHandler.execute(() -> {
 	    	Validator.requireNonBlank(newName);
 		    if (node.getName().isEmpty()) {
-		        graphModel.addNode(newName);
+		    	getModel().addNode(newName);
 		    } else {
-		        graphModel.updateNodeName(node.getName(), newName);
+		    	getModel().updateNodeName(node.getName(), newName);
 		    }
 	    });
 	}
@@ -153,12 +144,12 @@ public class GraphRepresentationController implements Observant {
 			
 			ActionHandler.execute(() -> {
 				if (column == nodeColumn) {
-					graphModel.removeNode(node.getName());
+					getModel().removeNode(node.getName());
 				} else {
 					int edgeIndex = getEdgeIndex(column);
 					if(edgeIndex >= 0 && edgeIndex < node.getEdges().size()) {
 						Edge edge = node.getEdges().get(edgeIndex);
-						graphModel.removeEdge(node.getName(), edge.getDestination());
+						getModel().removeEdge(node.getName(), edge.getDestination());
 					}
 				}
 			});
@@ -202,7 +193,5 @@ public class GraphRepresentationController implements Observant {
 	public void saveAs(ActionEvent event) {
 		fileHandler.saveFileAs();
 	}
-	
-	private final GraphModel graphModel;
 	
 }
