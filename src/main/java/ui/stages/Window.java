@@ -19,9 +19,9 @@ public abstract class Window {
 		return stage;
 	}
 	
-	public final void show(Stage stage) throws IOException {
-		this.stage = stage;
-		
+	public final void initialize() throws IOException {
+		if(initialized) return;
+
 		FXMLLoader loader = SceneLoader.loadScene(getSceneDocumentName());
 		if(controller != null)
 			loader.setControllerFactory(_ -> controller);
@@ -34,7 +34,18 @@ public abstract class Window {
 		setupStage(stage);
 		
 		stage.setScene(scene);
+		initialized = true;
+	}
+
+	public final void show() {
+		if(!initialized) {
+			throw new IllegalStateException("Window is not initialized");
+		}
 		stage.show();
+	}
+
+	public final void hide() {
+		stage.hide();
 	}
 
 	protected abstract String getSceneDocumentName();
@@ -46,6 +57,7 @@ public abstract class Window {
 	protected void setupStage(Stage stage) {}
 	
 	protected Controller controller = null;
-	protected Stage stage = null;
+	private final Stage stage = new Stage();
+	private boolean initialized = false;
 	
 }
