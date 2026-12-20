@@ -1,17 +1,19 @@
 package model;
 
+import java.util.List;
+
 import ui.handlers.EventHandler;
 import ui.stages.Window;
 import utilities.Validator;
 
 public abstract class ObservantController extends Controller implements Observant {
 	
-	private final Model model;
+	private final List<Model> models;
 	private EventHandler eventHandler;
 
-	protected ObservantController(Window window, Model model) {
+	protected ObservantController(Window window, List<Model> models) {
 		super(window);
-		this.model = model;
+		this.models = models;
 	}
 
 	protected final void setEventHandler(EventHandler eventHandler) {
@@ -21,7 +23,9 @@ public abstract class ObservantController extends Controller implements Observan
 
 		Validator.requireNonNull(eventHandler);
 		this.eventHandler = eventHandler;
-		this.model.subscribe(this);
+		for(Model model : models) {
+			model.subscribe(this);
+		}
 	}
 
 	@Override
@@ -36,8 +40,14 @@ public abstract class ObservantController extends Controller implements Observan
 
 	protected void onEventHandled(Event event) {}
 
-	public final Model getModel() {
-		return model;
+	public final Model getModel(ModelType type) {
+		for(Model model: models) {
+			if(model.getType() == type) {
+				return model;
+			}
+		}
+
+		throw new IllegalArgumentException("Model of type " + type + " not found");
 	}
 
 }

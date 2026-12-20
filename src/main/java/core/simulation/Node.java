@@ -62,7 +62,7 @@ public class Node {
 		
 		this.children.add(node);
 		node.parent = this;
-	}	
+	}
 
 	public Node cloneTree() {
 		Node copy = new Node(this.name, this.seqNum, this.value);

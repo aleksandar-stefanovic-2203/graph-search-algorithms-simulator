@@ -2,6 +2,7 @@ package ui.stages.graphview;
 
 import java.util.List;
 
+import core.algorithms.Algorithm;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
@@ -13,8 +14,10 @@ import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.input.*;
 import model.Event;
+import model.ModelType;
 import model.ObservantController;
 import model.graph.GraphModel;
+import model.simulation.config.SimulationConfigModel;
 import ui.handlers.ActionHandler;
 import ui.stages.graphview.handlers.EdgeColumnFactory;
 import ui.stages.graphview.handlers.GraphFileHandler;
@@ -26,19 +29,24 @@ import utilities.Validator;
 public class GraphRepresentationController extends ObservantController {
 	@FXML
 	private TableView<Node> tableView;
-	
 	@FXML
 	private TableColumn<Node, String> nodeColumn;
-	
 	@FXML
 	private MenuItem saveMenuItem;
+	@FXML
+	private ComboBox<String> startNodeComboBox, endNodeComboBox, algorithmComboBox;
+	@FXML
+	private Button simulationButton;
 	
 	private final ObservableList<Node> data = FXCollections.observableArrayList();
+	private final ObservableList<String> nodeOptions = FXCollections.observableArrayList();
+	
 	private final GraphFileHandler fileHandler = new GraphFileHandler(this);
 	private final EdgeColumnFactory edgeColumnFactory = new EdgeColumnFactory(this);
 	
-	public GraphRepresentationController(GraphRepresentationWindow window, GraphModel model) {
-		super(window, model);
+	public GraphRepresentationController(GraphRepresentationWindow window, GraphModel graphModel, SimulationConfigModel simulationConfigModel) {
+		Validator.requireNonNull(window, graphModel, simulationConfigModel);
+		super(window, List.of(graphModel, simulationConfigModel));
 		setEventHandler(new GraphRepresentationEventHandler(this));
 	}
 	
@@ -46,8 +54,24 @@ public class GraphRepresentationController extends ObservantController {
 		return data;
 	}
 	
+	public ObservableList<String> getNodeOptions() {
+		return nodeOptions;
+	}
+	
 	public GraphFileHandler getFileHandler() {
 		return fileHandler;
+	}
+	
+	public ComboBox<String> getStartNodeComboBox() {
+		return startNodeComboBox;
+	}
+	
+	public ComboBox<String> getEndNodeComboBox() {
+		return endNodeComboBox;
+	}
+	
+	public ComboBox<String> getAlgorithmComboBox() {
+		return algorithmComboBox;
 	}
 	
 	@FXML
@@ -58,6 +82,11 @@ public class GraphRepresentationController extends ObservantController {
 		
 		tableView.setItems(data);
 		tableView.getItems().add(new Node(""));
+		
+		startNodeComboBox.setItems(nodeOptions);
+		endNodeComboBox.setItems(nodeOptions);
+		algorithmComboBox.setItems(Algorithm.ALGORITHMS);
+		
 		refreshTableView();
 	}
 	
@@ -92,10 +121,10 @@ public class GraphRepresentationController extends ObservantController {
 		Node node = event.getRowValue();
 		ActionHandler.execute(() -> {
 			if(index >= node.getEdges().size()) {
-				((GraphModel) getModel()).addEdge(node.getName(), event.getNewValue(), 1);
+				((GraphModel) getModel(ModelType.GRAPH)).addEdge(node.getName(), event.getNewValue(), 1);
 			} else {
 				Edge edge = node.getEdges().get(index);
-				((GraphModel) getModel()).updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
+				((GraphModel) getModel(ModelType.GRAPH)).updateNeighborName(node.getName(), edge.getDestination(), event.getNewValue());
 			}
 		});
 	}
@@ -109,7 +138,7 @@ public class GraphRepresentationController extends ObservantController {
 		ActionHandler.execute(() -> {
 			if(index < node.getEdges().size()) {
 				Edge edge = node.getEdges().get(index);
-				((GraphModel) getModel()).updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
+				((GraphModel) getModel(ModelType.GRAPH)).updateEdgeWeight(node.getName(), edge.getDestination(), event.getNewValue());
 			}
 		});
 	}
@@ -122,9 +151,9 @@ public class GraphRepresentationController extends ObservantController {
 	    ActionHandler.execute(() -> {
 	    	Validator.requireNonBlank(newName);
 		    if (node.getName().isEmpty()) {
-		    	((GraphModel) getModel()).addNode(newName);
+		    	((GraphModel) getModel(ModelType.GRAPH)).addNode(newName);
 		    } else {
-		    	((GraphModel) getModel()).updateNodeName(node.getName(), newName);
+		    	((GraphModel) getModel(ModelType.GRAPH)).updateNodeName(node.getName(), newName);
 		    }
 	    });
 	}
@@ -144,16 +173,32 @@ public class GraphRepresentationController extends ObservantController {
 			
 			ActionHandler.execute(() -> {
 				if (column == nodeColumn) {
-					((GraphModel) getModel()).removeNode(node.getName());
+					((GraphModel) getModel(ModelType.GRAPH)).removeNode(node.getName());
 				} else {
 					int edgeIndex = getEdgeIndex(column);
 					if(edgeIndex >= 0 && edgeIndex < node.getEdges().size()) {
 						Edge edge = node.getEdges().get(edgeIndex);
-						((GraphModel) getModel()).removeEdge(node.getName(), edge.getDestination());
+						((GraphModel) getModel(ModelType.GRAPH)).removeEdge(node.getName(), edge.getDestination());
 					}
 				}
 			});
 		}
+	}
+	
+	@FXML
+	public void onUpdateSimulationConfig(ActionEvent event) {
+		String startNode = startNodeComboBox.getValue();
+		String endNode = endNodeComboBox.getValue();
+		String algorithm = algorithmComboBox.getValue();
+		
+		ActionHandler.execute(() -> {
+			((SimulationConfigModel) getModel(ModelType.SIMULATION_CONFIG)).set(startNode, endNode, algorithm);
+		});
+	}
+	
+	@FXML
+	public void startSimulation(ActionEvent event) {
+		System.out.println("Starting simulation...");
 	}
 	
 	protected int getEdgeIndex(TableColumnBase<?, ?> column) {
@@ -164,8 +209,10 @@ public class GraphRepresentationController extends ObservantController {
 	
 	@Override
 	protected void onEventHandled(Event event) {
-		refreshTableView();
-		fileHandler.markUnsavedChanges();
+		if(!event.getType().equals("SIMULATION_CONFIG_CHANGED")) {
+			refreshTableView();
+			fileHandler.markUnsavedChanges();
+		}
 	}
 	
 	@FXML

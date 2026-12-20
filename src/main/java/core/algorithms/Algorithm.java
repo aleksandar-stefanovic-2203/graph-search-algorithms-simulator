@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import core.simulation.*;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import core.algorithms.exception.AlgorithmFinishedException;
 import core.graph.Graph;
 import core.graph.Neighbor;
@@ -11,6 +13,22 @@ import core.graph.exception.NodeNotFoundException;
 import utilities.Validator;
 
 public abstract class Algorithm {
+	
+	public static final ObservableList<String> ALGORITHMS = FXCollections.observableArrayList("Breadth First Search", "Depth First Search", "Branch and Bound"); // TODO: add config class/file for algorithm names
+	
+	public static Algorithm getAlgorithm(String algorithm) {
+		switch(algorithm) {
+			case "Breadth First Search":
+				return new BFSAlgorithm();
+			case "Depth First Search":
+				return new DFSAlgorithm();
+			case "Branch and Bound":
+				return new BranchAndBoundAlgorithm();
+			default:
+				throw new IllegalArgumentException("Algorithm not found: " + algorithm);
+		}
+	}
+	
 	public final ExecutionTrace execute(Graph graph, String startNode, String endNode){
 		validateInputs(graph, startNode, endNode);
 		
@@ -99,4 +117,5 @@ public abstract class Algorithm {
 		
 		return false;
 	}
+	
 }

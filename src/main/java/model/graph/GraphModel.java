@@ -1,11 +1,12 @@
 package model.graph;
 
 import core.graph.Graph;
-import model.Model;
+import model.*;
 
 public class GraphModel extends Model {
 	
 	public GraphModel(Graph graph) {
+		super(ModelType.GRAPH);
 		this.graph = graph;
 	}
 	

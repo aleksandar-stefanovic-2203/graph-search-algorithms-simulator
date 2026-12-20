@@ -4,7 +4,9 @@ import java.util.*;
 
 public abstract class Model {
 	
-	protected Model() {}
+	protected Model(ModelType type) { this.type = type; }
+	
+	public final ModelType getType() { return type; }
 	
 	public final void subscribe(Observant observer) {
 		observers.add(observer);
@@ -21,5 +23,5 @@ public abstract class Model {
 	}
 	
 	private List<Observant> observers = new ArrayList<>();
-	
+	private final ModelType type;
 }

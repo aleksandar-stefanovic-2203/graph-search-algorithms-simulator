@@ -1,10 +1,12 @@
 package ui;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 import core.graph.Graph;
 import model.graph.GraphModel;
+import model.simulation.config.SimulationConfigModel;
 import ui.alert.Alert;
 import ui.stages.Window;
 import ui.stages.graphview.GraphRepresentationController;
@@ -48,7 +50,8 @@ public final class SceneNavigator {
 	private void initializeControllers() {
 		new GraphRepresentationController(
 			(GraphRepresentationWindow) getWindow(WindowName.GRAPH_REPRESENTATION),
-			graphModel
+			graphModel,
+			simulationConfigModel
 		);
 	}
 
@@ -64,6 +67,7 @@ public final class SceneNavigator {
 
 	private final Graph graph = new Graph();
 	private final GraphModel graphModel = new GraphModel(graph);
+	private final SimulationConfigModel simulationConfigModel = new SimulationConfigModel();
 
 	private static final SceneNavigator instance = new SceneNavigator();
 }
