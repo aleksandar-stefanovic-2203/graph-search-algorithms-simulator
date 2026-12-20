@@ -105,6 +105,7 @@ public class GraphRepresentationEventHandler extends EventHandler {
 		GraphRepresentationController controller = (GraphRepresentationController) getController();
 		controller.getData().clear();
 		controller.getData().add(new Node(""));
+		
 		controller.getNodeOptions().clear();
 	}
 	
@@ -118,6 +119,8 @@ public class GraphRepresentationEventHandler extends EventHandler {
 			controller.getData().add(node);
 		});
 		controller.getData().add(new Node(""));
+		
+		controller.getNodeOptions().clear();
 		controller.getNodeOptions().addAll(graph.getAdjacencyList().keySet());
 	}
 	
