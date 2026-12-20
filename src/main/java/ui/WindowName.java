@@ -1,5 +1,6 @@
 package ui;
 
 public enum WindowName {
-	GRAPH_REPRESENTATION
+	GRAPH_REPRESENTATION,
+	SIMULATION
 }

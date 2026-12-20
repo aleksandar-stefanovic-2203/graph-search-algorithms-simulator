@@ -1,7 +1,6 @@
 package ui;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Map;
 
 import core.graph.Graph;
@@ -11,11 +10,13 @@ import ui.alert.Alert;
 import ui.stages.Window;
 import ui.stages.graphview.GraphRepresentationController;
 import ui.stages.graphview.GraphRepresentationWindow;
+import ui.stages.simulation.SimulationWindow;
 
 public final class SceneNavigator {
 
 	private final Map<WindowName, Window> windows = Map.of(
-		WindowName.GRAPH_REPRESENTATION, new GraphRepresentationWindow()
+		WindowName.GRAPH_REPRESENTATION, new GraphRepresentationWindow(),
+		WindowName.SIMULATION, new SimulationWindow()
 	);
 
 	public static SceneNavigator getInstance() {

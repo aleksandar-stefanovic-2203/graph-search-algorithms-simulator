@@ -18,6 +18,8 @@ import model.ModelType;
 import model.ObservantController;
 import model.graph.GraphModel;
 import model.simulation.config.SimulationConfigModel;
+import ui.SceneNavigator;
+import ui.WindowName;
 import ui.handlers.ActionHandler;
 import ui.stages.graphview.handlers.EdgeColumnFactory;
 import ui.stages.graphview.handlers.GraphFileHandler;
@@ -198,7 +200,7 @@ public class GraphRepresentationController extends ObservantController {
 	
 	@FXML
 	public void startSimulation(ActionEvent event) {
-		System.out.println("Starting simulation...");
+		SceneNavigator.getInstance().showWindow(WindowName.SIMULATION);
 	}
 	
 	protected int getEdgeIndex(TableColumnBase<?, ?> column) {
