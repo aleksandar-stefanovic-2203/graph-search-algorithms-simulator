@@ -73,6 +73,23 @@ public class Node {
 		
 		return copy;
 	}
+	
+	@Override
+	public String toString() {
+		StringBuilder sb = new StringBuilder();
+		sb.append("Node [name=");
+		sb.append(name);
+		sb.append(", seqNum=");
+		sb.append(seqNum);
+		sb.append(", value=");
+		sb.append(value);
+		sb.append(", parent=");
+		sb.append(parent != null ? parent.getName() : "null");
+		sb.append(", children=");
+		sb.append(children);
+		sb.append("]");
+		return sb.toString();
+	}
 
 	private final String name;
 	private int seqNum;

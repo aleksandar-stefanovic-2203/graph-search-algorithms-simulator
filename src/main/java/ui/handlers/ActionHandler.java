@@ -1,7 +1,7 @@
 package ui.handlers;
 
 import ui.alert.Alert;
-import utilities.exception.BlankArgumentException;
+import utilities.exception.*;
 
 public final class ActionHandler {
 
@@ -11,8 +11,8 @@ public final class ActionHandler {
 	public static void execute(Action action) {
 		try {
 			action.run();
-		} catch (BlankArgumentException e) {
-			Alert.error("Field cannot be blank.");
+		} catch (BlankArgumentException | NullArgumentException e) {
+			Alert.error("Field is not specified.");
 		} catch (Exception e) {
 			Alert.error(e.getMessage());
 		}

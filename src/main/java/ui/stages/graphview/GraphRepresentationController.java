@@ -3,6 +3,8 @@ package ui.stages.graphview;
 import java.util.List;
 
 import core.algorithms.Algorithm;
+import core.graph.Graph;
+import core.simulation.ExecutionTrace;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
@@ -17,6 +19,7 @@ import model.Event;
 import model.ModelType;
 import model.ObservantController;
 import model.graph.GraphModel;
+import model.simulation.SimulationModel;
 import model.simulation.config.SimulationConfigModel;
 import ui.SceneNavigator;
 import ui.WindowName;
@@ -46,9 +49,9 @@ public class GraphRepresentationController extends ObservantController {
 	private final GraphFileHandler fileHandler = new GraphFileHandler(this);
 	private final EdgeColumnFactory edgeColumnFactory = new EdgeColumnFactory(this);
 	
-	public GraphRepresentationController(GraphRepresentationWindow window, GraphModel graphModel, SimulationConfigModel simulationConfigModel) {
+	public GraphRepresentationController(GraphRepresentationWindow window, GraphModel graphModel, SimulationConfigModel simulationConfigModel, SimulationModel simulationModel) {
 		Validator.requireNonNull(window, graphModel, simulationConfigModel);
-		super(window, List.of(graphModel, simulationConfigModel));
+		super(window, List.of(graphModel, simulationConfigModel, simulationModel));
 		setEventHandler(new GraphRepresentationEventHandler(this));
 	}
 	
@@ -200,7 +203,21 @@ public class GraphRepresentationController extends ObservantController {
 	
 	@FXML
 	public void startSimulation(ActionEvent event) {
-		SceneNavigator.getInstance().showWindow(WindowName.SIMULATION);
+		ActionHandler.execute(() -> {
+			String startNode = startNodeComboBox.getValue();
+			String endNode = endNodeComboBox.getValue();
+			String algorithmName = algorithmComboBox.getValue();
+			Validator.requireNonBlank(startNode, endNode, algorithmName);
+			
+			Algorithm algorithm = Algorithm.getAlgorithm(algorithmName);
+			Graph graph = ((GraphModel) getModel(ModelType.GRAPH)).getGraph();
+			ExecutionTrace executionTrace = algorithm.execute(graph, startNode, endNode);
+			
+			((SimulationModel) getModel(ModelType.SIMULATION)).setExecutionTrace(executionTrace);
+			
+			SceneNavigator.getInstance().showWindow(WindowName.SIMULATION);
+			System.out.println(((SimulationModel) getModel(ModelType.SIMULATION)).getExecutionTrace());
+		});
 	}
 	
 	protected int getEdgeIndex(TableColumnBase<?, ?> column) {

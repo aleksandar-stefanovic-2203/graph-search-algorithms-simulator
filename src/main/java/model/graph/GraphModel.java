@@ -5,9 +5,8 @@ import model.*;
 
 public class GraphModel extends Model {
 	
-	public GraphModel(Graph graph) {
+	public GraphModel() {
 		super(ModelType.GRAPH);
-		this.graph = graph;
 	}
 	
 	public Graph getGraph() {
@@ -59,6 +58,6 @@ public class GraphModel extends Model {
 		notifyObservers(new GraphEvent("GRAPH_LOADED"));
 	}
 	
-	private Graph graph;
+	private Graph graph = new Graph();
 	
 }

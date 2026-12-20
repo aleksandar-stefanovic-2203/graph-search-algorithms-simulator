@@ -3,14 +3,14 @@ package ui;
 import java.io.IOException;
 import java.util.Map;
 
-import core.graph.Graph;
 import model.graph.GraphModel;
+import model.simulation.SimulationModel;
 import model.simulation.config.SimulationConfigModel;
 import ui.alert.Alert;
 import ui.stages.Window;
 import ui.stages.graphview.GraphRepresentationController;
 import ui.stages.graphview.GraphRepresentationWindow;
-import ui.stages.simulation.SimulationWindow;
+import ui.stages.simulation.*;
 
 public final class SceneNavigator {
 
@@ -52,7 +52,12 @@ public final class SceneNavigator {
 		new GraphRepresentationController(
 			(GraphRepresentationWindow) getWindow(WindowName.GRAPH_REPRESENTATION),
 			graphModel,
-			simulationConfigModel
+			simulationConfigModel,
+			simulationModel
+		);
+		new SimulationController(
+			(SimulationWindow) getWindow(WindowName.SIMULATION),
+			simulationModel
 		);
 	}
 
@@ -66,9 +71,9 @@ public final class SceneNavigator {
 		});
 	}
 
-	private final Graph graph = new Graph();
-	private final GraphModel graphModel = new GraphModel(graph);
+	private final GraphModel graphModel = new GraphModel();
 	private final SimulationConfigModel simulationConfigModel = new SimulationConfigModel();
-
+	private final SimulationModel simulationModel = new SimulationModel();
+	
 	private static final SceneNavigator instance = new SceneNavigator();
 }

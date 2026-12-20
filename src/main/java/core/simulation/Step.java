@@ -10,6 +10,10 @@ public class Step {
 		return root;
 	}
 	
+	public String toString() {
+		return "Step [root=" + root + "]";
+	}
+	
 	private final Node root;
 	
 }

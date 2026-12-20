@@ -30,6 +30,19 @@ public class ExecutionTrace {
 		this.steps = steps;
 	}
 	
+	@Override
+	public String toString() {
+		StringBuilder sb = new StringBuilder();
+		sb.append("ExecutionTrace [path=");
+		sb.append(path);
+		sb.append(", price=");
+		sb.append(price);
+		sb.append(", steps=");
+		sb.append(steps);
+		sb.append("]");
+		return sb.toString();
+	}
+	
 	private List<Node> path = null;
 	private int price = -1;
 	
