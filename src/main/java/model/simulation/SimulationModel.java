@@ -21,6 +21,9 @@ public class SimulationModel extends Model {
 	}
 	
 	public String getPath() {
+		if (executionTrace == null)
+			return "N/A";
+
 		List<Node> path = executionTrace.getPath();
 		if (path == null || path.isEmpty())
 			return "N/A";
@@ -30,7 +33,17 @@ public class SimulationModel extends Model {
 	}
 	
 	public int getPrice() {
+		if (executionTrace == null)
+			return 0;
+
 		return executionTrace.getPrice() == -1 ? 0 : executionTrace.getPrice();
+	}
+	
+	public int getNumberOfSteps() {
+		if (executionTrace == null || executionTrace.getSteps() == null)
+			return 0;
+
+		return executionTrace.getSteps().size();
 	}
 	
 	private ExecutionTrace executionTrace = null;

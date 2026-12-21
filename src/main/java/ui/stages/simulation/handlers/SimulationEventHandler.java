@@ -24,8 +24,10 @@ public class SimulationEventHandler extends EventHandler {
 	private void updateExecutionTrace() {
 		SimulationController controller = (SimulationController) getController();
 		SimulationModel simulationModel = (SimulationModel) controller.getModel(ModelType.SIMULATION);
+		
 		controller.getPathLabel().setText(String.format("Path: %s", simulationModel.getPath()));
 		controller.getPriceLabel().setText(String.format("Price: %d", simulationModel.getPrice()));
+		controller.getNumberOfStepsLabel().setText(String.format("Number of steps: %d", simulationModel.getNumberOfSteps()));
 	}
 
 }

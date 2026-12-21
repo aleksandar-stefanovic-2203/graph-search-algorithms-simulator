@@ -12,5 +12,6 @@
       <Button fx:id="nextButton" layoutX="726.0" layoutY="556.0" mnemonicParsing="false" onAction="#goToNextStep" prefHeight="49.0" prefWidth="110.0" text="Next" />
       <Label fx:id="pathLabel" layoutX="80.0" layoutY="551.0" text="Path:" />
       <Label fx:id="priceLabel" layoutX="79.0" layoutY="592.0" text="Price:" />
+      <Label fx:id="numberOfStepsLabel" layoutX="203.0" layoutY="592.0" text="Number of steps:" />
    </children>
 </AnchorPane>

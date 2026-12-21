@@ -17,7 +17,7 @@ public class SimulationController extends ObservantController {
 	@FXML
 	private Button previousButton, nextButton;
 	@FXML
-	private Label pathLabel, priceLabel;
+	private Label pathLabel, priceLabel, numberOfStepsLabel;
 	
 	public SimulationController(SimulationWindow window, SimulationModel simulationModel) {
 		Validator.requireNonNull(window, simulationModel);
@@ -31,6 +31,10 @@ public class SimulationController extends ObservantController {
 	
 	public Label getPriceLabel() {
 		return priceLabel;
+	}
+	
+	public Label getNumberOfStepsLabel() {
+		return numberOfStepsLabel;
 	}
 	
 	@FXML
