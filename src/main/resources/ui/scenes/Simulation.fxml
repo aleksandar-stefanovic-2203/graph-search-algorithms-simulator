@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.Pane?>
 
-
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" />
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="642.0" prefWidth="915.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.stages.simulation.SimulationController">
+   <children>
+      <Pane fx:id="treePane" layoutX="40.0" layoutY="22.0" prefHeight="502.0" prefWidth="834.0" styleClass="tree_pane" />
+      <Button fx:id="previousButton" layoutX="596.0" layoutY="556.0" mnemonicParsing="false" onAction="#goToPreviousStep" prefHeight="49.0" prefWidth="110.0" text="Previous" />
+      <Button fx:id="nextButton" layoutX="726.0" layoutY="556.0" mnemonicParsing="false" onAction="#goToNextStep" prefHeight="49.0" prefWidth="110.0" text="Next" />
+      <Label fx:id="pathLabel" layoutX="80.0" layoutY="551.0" text="Path:" />
+      <Label fx:id="priceLabel" layoutX="79.0" layoutY="592.0" text="Price:" />
+   </children>
+</AnchorPane>

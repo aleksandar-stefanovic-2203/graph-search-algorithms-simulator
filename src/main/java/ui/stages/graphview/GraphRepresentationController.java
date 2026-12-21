@@ -216,7 +216,6 @@ public class GraphRepresentationController extends ObservantController {
 			((SimulationModel) getModel(ModelType.SIMULATION)).setExecutionTrace(executionTrace);
 			
 			SceneNavigator.getInstance().showWindow(WindowName.SIMULATION);
-			System.out.println(((SimulationModel) getModel(ModelType.SIMULATION)).getExecutionTrace());
 		});
 	}
 	
@@ -228,7 +227,7 @@ public class GraphRepresentationController extends ObservantController {
 	
 	@Override
 	protected void onEventHandled(Event event) {
-		if(!event.getType().equals("SIMULATION_CONFIG_CHANGED")) {
+		if(!event.getType().equals("SIMULATION_CONFIG_CHANGED") && !event.getType().equals("EXECUTION_TRACE_UPDATED")) {
 			refreshTableView();
 			fileHandler.markUnsavedChanges();
 		}

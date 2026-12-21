@@ -1,0 +1,6 @@
+.tree_pane {
+	-fx-border-color: gray;
+	-fx-border-width: 2;
+	-fx-border-style: solid;
+	-fx-border-radius: 5;
+}
