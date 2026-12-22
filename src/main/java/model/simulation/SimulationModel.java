@@ -13,7 +13,35 @@ public class SimulationModel extends Model {
 	
 	public void setExecutionTrace(ExecutionTrace executionTrace) {
 		this.executionTrace = executionTrace;
+		this.currentStepIndex = 0;
 		notifyObservers(new SimulationEvent("EXECUTION_TRACE_UPDATED"));
+	}
+	
+	public void goToNextStep() {
+		if(this.currentStepIndex < getNumberOfSteps() - 1) {
+			this.currentStepIndex++;
+			notifyObservers(new SimulationEvent("CURRENT_STEP_INDEX_UPDATED"));
+		}
+	}
+	
+	public void goToPreviousStep() {
+		if(this.currentStepIndex > 0) {
+			this.currentStepIndex--;
+			notifyObservers(new SimulationEvent("CURRENT_STEP_INDEX_UPDATED"));
+		}
+	}
+	
+	public boolean hasNextStep() {
+		return this.currentStepIndex < getNumberOfSteps() - 1;
+	}
+	
+	public boolean hasPreviousStep() {
+		return this.currentStepIndex > 0;
+	}
+	
+	public void goToFirstStep() {
+		this.currentStepIndex = 0;
+		notifyObservers(new SimulationEvent("CURRENT_STEP_INDEX_UPDATED"));
 	}
 	
 	public ExecutionTrace getExecutionTrace() {
@@ -46,6 +74,17 @@ public class SimulationModel extends Model {
 		return executionTrace.getSteps().size();
 	}
 	
+	public Step getCurrentStep() {
+		if (executionTrace == null || executionTrace.getSteps() == null)
+			return null;
+
+		if (currentStepIndex < 0 || currentStepIndex >= executionTrace.getSteps().size())
+			return null;
+
+		return executionTrace.getSteps().get(currentStepIndex);
+	}
+	
 	private ExecutionTrace executionTrace = null;
+	private int currentStepIndex = 0;
 
 }

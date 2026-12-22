@@ -18,6 +18,7 @@ import javafx.scene.input.*;
 import model.Event;
 import model.ModelType;
 import model.ObservantController;
+import model.graph.GraphEvent;
 import model.graph.GraphModel;
 import model.simulation.SimulationModel;
 import model.simulation.config.SimulationConfigModel;
@@ -213,7 +214,8 @@ public class GraphRepresentationController extends ObservantController {
 			Graph graph = ((GraphModel) getModel(ModelType.GRAPH)).getGraph();
 			ExecutionTrace executionTrace = algorithm.execute(graph, startNode, endNode);
 			
-			((SimulationModel) getModel(ModelType.SIMULATION)).setExecutionTrace(executionTrace);
+			SimulationModel simulationModel = (SimulationModel) getModel(ModelType.SIMULATION);
+			simulationModel.setExecutionTrace(executionTrace);
 			
 			SceneNavigator.getInstance().showWindow(WindowName.SIMULATION);
 		});
@@ -227,7 +229,7 @@ public class GraphRepresentationController extends ObservantController {
 	
 	@Override
 	protected void onEventHandled(Event event) {
-		if(!event.getType().equals("SIMULATION_CONFIG_CHANGED") && !event.getType().equals("EXECUTION_TRACE_UPDATED")) {
+		if(event instanceof GraphEvent) {
 			refreshTableView();
 			fileHandler.markUnsavedChanges();
 		}
